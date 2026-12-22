@@ -1,0 +1,28 @@
+.start{min-height:100dvh;display:grid;grid-template-rows:auto 1fr;background:var(--orange);color:var(--ink);overflow:hidden}
+.start :focus-visible{outline-color:var(--ink)}
+.start header{padding:20px clamp(16px,5vw,48px);font-weight:800}
+.start main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:center;padding:8px clamp(16px,5vw,48px) 40px;max-width:1240px;width:100%;margin:0 auto}
+.start h1{font-size:clamp(44px,10vw,96px);animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.start p{font-size:17px;max-width:34em}
+
+.drop{display:block;background:var(--ink);color:var(--cream);border-radius:22px;padding:24px;margin-top:20px}
+.drop strong{display:block;font-size:20px;margin-bottom:6px}
+.drop input{width:100%;margin-top:12px;color:var(--cream);font-size:16px}
+.drop input:focus-visible{outline-color:var(--yellow)}
+.drop.over{outline:4px dashed var(--yellow)}
+.start .row label{flex:1 1 200px;font-size:14px}
+.start .row input{width:100%;padding:12px;border-radius:12px;border:0;font-size:16px;margin-top:4px;background:var(--cream);color:var(--ink)}
+.status{min-height:1.5em;font-weight:600;margin-top:10px}
+.how{font-size:14px;margin-top:16px}
+.how ol{padding-left:20px;margin:6px 0}
+
+.art{aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.art .b1{animation:bob 4s ease-in-out infinite}
+.art .b2{animation:bob 4s ease-in-out -2s infinite}
+.art .gr rect{transform-box:fill-box;transform-origin:bottom;animation:grow 2.4s cubic-bezier(.2,.8,.2,1) infinite alternate}
+.art .gr rect:nth-child(2){animation-delay:.2s}
+.art .gr rect:nth-child(3){animation-delay:.4s}
+.art .gr rect:nth-child(4){animation-delay:.6s}
+.art .gr rect:nth-child(5){animation-delay:.8s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+@keyframes grow{from{transform:scaleY(.25)}}

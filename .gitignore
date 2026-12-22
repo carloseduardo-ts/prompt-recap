@@ -1,0 +1,8 @@
+node_modules
+dist
+*.tsbuildinfo
+.npm
+# exportações pessoais do Claude nunca devem ir para o repositório
+*.zip
+conversations.json
+users.json

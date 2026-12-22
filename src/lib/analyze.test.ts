@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { analyze, availableYears } from './analyze';
+import { demoConversations } from './demo';
+import type { Conversation } from './types';
+
+// Datas sem fuso são lidas no horário local, como a análise faz.
+const conv = (name: string, dates: string[], text = ''): Conversation => ({
+  name,
+  created_at: dates[0],
+  chat_messages: dates.map((created_at) => ({ sender: 'human', created_at, text })),
+});
+
+describe('analyze', () => {
+  it('conta só as mensagens do ano pedido', () => {
+    const list = [conv('Virada', ['2024-12-31T23:00:00', '2025-01-01T10:00:00']), conv('Antiga', ['2024-05-01T10:00:00'])];
+    const r = analyze(list, 2025);
+    expect([r.conversations, r.messages, r.peakMonth, r.peakHour]).toEqual([1, 1, 0, 10]);
+    expect(availableYears(list)).toEqual([2025, 2024]);
+  });
+
+  it('calcula a maior sequência atravessando meses', () => {
+    const days = ['2025-01-30', '2025-01-31', '2025-02-01', '2025-02-03'].map((d) => `${d}T12:00:00`);
+    const r = analyze([conv('x', days)], 2025);
+    expect([r.bestStreak, r.activeDays]).toEqual([3, 4]);
+  });
+
+  it('identifica perfil, temas e abertura, ignorando palavras comuns', () => {
+    const r = analyze([conv('Treino', ['2025-03-01T08:00:00', '2025-03-01T08:01:00'], 'Quero correr maratona')], 2025);
+    expect(r.profile.name).toBe('Modo Movimento');
+    expect(r.topWords).toEqual(['treino', 'correr', 'maratona']);
+    expect(r.topOpening).toEqual({ text: 'quero correr', count: 2 });
+  });
+
+  it('lê o texto de content e tolera dados incompletos', () => {
+    const r = analyze(
+      [{}, { chat_messages: [{ sender: 'human', created_at: '2025-03-01T08:00:00', content: [null, { type: 'text', text: 'olá mundo' }, { type: 'tool_use' }] }] }],
+      2025,
+    );
+    expect([r.words, r.longest?.title, r.profile.name]).toEqual([2, 'Conversa sem título', 'Modo Curiosidade']);
+  });
+
+  it('gera dados de exemplo dentro do ano', () => {
+    expect(availableYears(demoConversations(2025))).toEqual([2025]);
+  });
+});

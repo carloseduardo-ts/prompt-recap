@@ -1,0 +1,12 @@
+{
+  "name": "Claude Recap",
+  "image": "node:24",
+  "remoteUser": "node",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "App", "onAutoForward": "openBrowserOnce" }
+  },
+  "postCreateCommand": "npm ci",
+  // sobe o app em um terminal do VS Code sempre que a janela se conecta
+  "postAttachCommand": "npm run dev -- --host 0.0.0.0"
+}

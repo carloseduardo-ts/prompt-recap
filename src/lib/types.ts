@@ -1,0 +1,45 @@
+/** Formato (parcial) do conversations.json exportado pelo Claude. */
+export interface Message {
+  sender?: string;
+  created_at?: string;
+  text?: string;
+  content?: ({ type?: string; text?: string } | null)[];
+}
+
+export interface Conversation {
+  name?: string;
+  created_at?: string;
+  chat_messages?: Message[];
+}
+
+export interface Profile {
+  name: string;
+  description: string;
+}
+
+export interface ConversationRef {
+  title: string;
+  date: Date;
+}
+
+export interface Report {
+  year: number;
+  conversations: number;
+  messages: number;
+  words: number;
+  /** Mensagens por mês (0 = janeiro). */
+  months: number[];
+  /** Mensagens por hora do dia (0–23). */
+  hours: number[];
+  activeDays: number;
+  bestStreak: number;
+  peakMonth: number;
+  peakHour: number;
+  peakWeekday: number;
+  longest: (ConversationRef & { messages: number }) | null;
+  first: ConversationRef | null;
+  last: ConversationRef | null;
+  topWords: string[];
+  topOpening: { text: string; count: number } | null;
+  profile: Profile;
+}

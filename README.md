@@ -1,0 +1,36 @@
+# Claude Recap
+
+Retrospectiva do ano a partir da exportação de dados do Claude, em telas animadas, com imagem para story ou post no Instagram.
+
+Feito com React, TypeScript e Vite. Não há backend: o `.zip` (ou `conversations.json`) é lido e analisado no navegador e não é enviado a nenhum servidor.
+
+## Rodar
+
+No VS Code, com a extensão Dev Containers: abra a paleta de comandos e escolha "Dev Containers: Reopen in Container". O app sobe sozinho.
+
+Com Docker:
+
+```sh
+docker compose up
+```
+
+Com Node 22 ou mais novo:
+
+```sh
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173. Sem um arquivo exportado, use "Ver com dados de exemplo".
+
+## Outros comandos
+
+- `npm test`: testes da análise e da leitura do arquivo
+- `npm run build`: gera o site estático em `dist/`
+
+## Onde mexer
+
+- `src/lib/analyze.ts`: cálculos da retrospectiva
+- `src/lib/vocabulary.ts`: palavras ignoradas e perfis do ano
+- `src/components/slides.tsx`: conteúdo das telas
+- `src/lib/shareImage.ts`: desenho da imagem do Instagram
