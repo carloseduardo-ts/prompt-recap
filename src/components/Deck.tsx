@@ -8,7 +8,19 @@ import { Slide } from './Slide';
 import { buildSlides, THEMES } from './slides';
 
 const SLIDE_MS = 6500;
+const SPEEDS = [1, 1.5, 2];
 const SCROLL_SETTLE_MS = 90;
+
+const ICONS = {
+  previous: 'M14.5 5.5 8 12l6.5 6.5',
+  next: 'M9.5 5.5 16 12l-6.5 6.5',
+  pause: 'M8.5 6v12M15.5 6v12',
+  play: 'M8.5 5.5v13l10-6.5z',
+};
+
+const Icon = ({ name }: { name: keyof typeof ICONS }) => (
+  <svg className={name} viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>
+);
 
 interface Props {
   report: Report;
@@ -25,7 +37,9 @@ export function Deck({ report, name, demo, onClose }: Props) {
   const [playback, setPlayback] = useState<'playing' | 'paused' | 'off'>(() =>
     prefersReducedMotion() ? 'off' : 'playing',
   );
-  const [playCount, setPlayCount] = useState(0); // reinicia a barra de progresso ao retomar
+  const [playCount, setPlayCount] = useState(0); // reinicia a barra de progresso ao retomar ou mudar a velocidade
+  const [speed, setSpeed] = useState(SPEEDS[0]);
+  const slideMs = SLIDE_MS / speed;
   const [image, setImage] = useState<ShareImage | null>(null);
 
   const goTo = useCallback(
@@ -65,9 +79,9 @@ export function Deck({ report, name, demo, onClose }: Props) {
 
   useEffect(() => {
     if (playback !== 'playing' || current < 0 || current >= last) return;
-    const timer = setTimeout(() => goTo(current + 1), SLIDE_MS);
+    const timer = setTimeout(() => goTo(current + 1), slideMs);
     return () => clearTimeout(timer);
-  }, [playback, playCount, current, last, goTo]);
+  }, [playback, playCount, slideMs, current, last, goTo]);
 
   useEffect(() => {
     if (image) return; // o <dialog> trata o próprio teclado
@@ -96,18 +110,24 @@ export function Deck({ report, name, demo, onClose }: Props) {
     if (current >= last) goTo(0);
   }
 
+  function changeSpeed() {
+    setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]);
+    setPlayCount((n) => n + 1);
+  }
+
   async function openImage(format: ShareFormat) {
     const blob = await renderShareImage(report, name, format, demo);
     setImage({ url: URL.createObjectURL(blob), filename: shareImageName(report, format), format });
   }
 
   const playing = playback === 'playing';
+  const speedLabel = `${speed.toLocaleString('pt-BR')}×`;
 
   return (
     <section
-      className={`wrap ${playback}`}
+      className={`wrap ${playback}${slides[current]?.theme === THEMES.cream ? ' light' : ''}`}
       aria-label="Retrospectiva"
-      style={{ '--dur': `${SLIDE_MS}ms` } as CSSProperties}
+      style={{ '--dur': `${slideMs}ms` } as CSSProperties}
     >
       <div className="bars" aria-hidden="true">
         {Array.from({ length: last + 1 }, (_, i) => (
@@ -117,7 +137,10 @@ export function Deck({ report, name, demo, onClose }: Props) {
           />
         ))}
       </div>
-      <button className="close" type="button" onClick={onClose}>Sair</button>
+      <button className="corner speed" type="button" aria-label={`Velocidade: ${speedLabel}`} title="Mudar velocidade" onClick={changeSpeed}>
+        {speedLabel}
+      </button>
+      <button className="corner close" type="button" onClick={onClose}>Sair</button>
       <div className="deck" ref={deck}>
         {slides.map((s, i) => (
           <Slide key={s.id} theme={s.theme} active={i === current}>{s.content}</Slide>
@@ -127,11 +150,11 @@ export function Deck({ report, name, demo, onClose }: Props) {
         </Slide>
       </div>
       <div className="nav">
-        <button type="button" aria-label="Anterior" onClick={() => goTo(current - 1)}>‹</button>
+        <button type="button" aria-label="Anterior" onClick={() => goTo(current - 1)}><Icon name="previous" /></button>
         <button type="button" aria-label={playing ? 'Pausar' : 'Reproduzir'} onClick={togglePlay}>
-          {playing ? '❚❚' : '▶'}
+          <Icon name={playing ? 'pause' : 'play'} />
         </button>
-        <button type="button" aria-label="Próxima" onClick={() => goTo(current + 1)}>›</button>
+        <button type="button" aria-label="Próxima" onClick={() => goTo(current + 1)}><Icon name="next" /></button>
       </div>
       {image && <ShareModal image={image} onClose={() => setImage(null)} />}
     </section>
