@@ -30,7 +30,12 @@ Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
 
 ## Publicar
 
-Na Cloudflare Pages, use `npm run build` como comando de build, `dist` como pasta de saída e `NODE_VERSION=24`. Com domínio próprio, defina também `SITE_URL` (ex.: `https://exemplo.com`), usada na prévia do link.
+No Cloudflare Workers, conecte o repositório e use `npm run build` como comando de build e `npx wrangler deploy` como comando de deploy. A configuração fica em `wrangler.jsonc`.
+
+Variáveis de build:
+
+- `NODE_VERSION`: `24`
+- `SITE_URL`: endereço público do site (ex.: `https://exemplo.com`), usado na prévia do link
 
 Os cabeçalhos de segurança ficam em `public/_headers`.
 

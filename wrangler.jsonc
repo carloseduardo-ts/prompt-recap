@@ -1,0 +1,6 @@
+{
+  // Site estático no Cloudflare Workers. O nome precisa ser igual ao do projeto no painel.
+  "name": "prompt-recap",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

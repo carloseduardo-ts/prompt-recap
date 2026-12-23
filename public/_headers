@@ -1,4 +1,4 @@
-# Cabeçalhos de segurança aplicados pela Cloudflare Pages.
+# Cabeçalhos de segurança aplicados pela Cloudflare.
 # connect-src 'none': a página não pode fazer requisições de dados, nem para o próprio site.
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
