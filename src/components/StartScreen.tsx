@@ -70,7 +70,7 @@ export function StartScreen({
               <span>
                 <strong>{file ? file.name : 'Escolher arquivo'}</strong>
                 <small>
-                  {file ? `${formatFileSize(file.size)} · pronto para gerar` : 'O .zip da exportação ou o conversations.json'}
+                  {file ? `${formatFileSize(file.size)} · pronto para gerar` : 'O .zip com as conversas, não o manifest.json'}
                 </small>
               </span>
               <input
@@ -112,10 +112,32 @@ export function StartScreen({
             <details className="how">
               <summary>Como pegar o arquivo</summary>
               <ol>
-                <li>No Claude, abra Configurações e procure a parte de Privacidade.</li>
-                <li>Toque em exportar dados.</li>
-                <li>Você recebe um link por e-mail. Baixe o .zip e escolha ele aqui.</li>
+                <li>No Claude, abra Configurações, procure a parte de Privacidade e toque em exportar dados.</li>
+                <li>
+                  Abra o link que chega por e-mail e baixe o arquivo. O nome dele começa com <b>manifest</b> e termina
+                  em <b>.json</b>.
+                </li>
+                <li>
+                  Esse arquivo ainda não tem as suas conversas, só os links para baixá-las. Abra-o num editor de texto
+                  ou arraste-o para uma aba do navegador.
+                </li>
+                <li>
+                  Procure o trecho com <b>"category": "conversations"</b> e copie o endereço de <b>export_url</b> que
+                  está logo acima:
+                  <pre>
+                    {'"export_url": "'}<mark>https://claude.ai/export/…</mark>{'",\n"category": "conversations",'}
+                  </pre>
+                </li>
+                <li>
+                  Cole o endereço no navegador em que você entrou no Claude. Ele baixa o <b>conversations-000.zip</b>.
+                </li>
+                <li>Escolha esse .zip aqui, sem descompactar.</li>
               </ol>
+              <p>
+                Os links valem por 24 horas e podem parar de funcionar depois do primeiro uso. Se não abrirem, peça uma
+                nova exportação. Não compartilhe o manifest: os links levam aos seus dados.
+              </p>
+              <p>Se o e-mail já trouxer um .zip em vez do manifest, é só escolher ele aqui.</p>
             </details>
           </div>
           <p className="privacy">

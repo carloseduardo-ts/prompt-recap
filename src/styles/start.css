@@ -9,7 +9,7 @@
 
 .panel{margin-top:26px;background:var(--ink);color:var(--cream);border-radius:28px;padding:clamp(18px,3vw,26px);display:grid;gap:16px;animation-delay:.3s}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.steps li{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600;line-height:1.25;color:var(--soft)}
+.steps li{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;line-height:1.25;color:var(--soft)}
 .steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--ink)}
 
 .drop{position:relative;display:flex;align-items:center;gap:14px;border:2px dashed rgba(255,247,239,.35);border-radius:20px;padding:16px;cursor:pointer;transition:border-color .2s,background .2s}
@@ -38,7 +38,11 @@
 .years{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;font-size:15px}
 .how{font-size:14px;color:var(--soft)}
 .how summary{cursor:pointer;font-weight:600}
-.how ol{padding-left:20px;margin:8px 0 0}
+.how ol{padding-left:20px;margin:8px 0 0;display:grid;gap:8px}
+.how b{color:var(--cream)}
+.how p{margin:12px 0 0}
+.how pre{margin:8px 0 0;padding:12px;border-radius:12px;background:#2a221c;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.how mark{background:var(--yellow);color:var(--ink);border-radius:4px;padding:1px 4px}
 .privacy{display:flex;gap:8px;align-items:center;font-size:13px;margin:14px 0 0;font-weight:600}
 
 .phone-wrap{display:grid;place-items:center;position:relative}
