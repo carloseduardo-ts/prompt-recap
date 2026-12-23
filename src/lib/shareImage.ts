@@ -82,7 +82,10 @@ export async function renderShareImage(r: Report, name: string, format: ShareFor
   y += square ? 80 : 120;
   c.font = `800 ${square ? 30 : 36}px ${BODY}`;
   c.fillText('Meu perfil do ano', P, y);
-  const headingSize = square ? 118 : 150;
+  let headingSize = square ? 118 : 150;
+  c.font = `${headingSize}px ${HEADING}`;
+  const widestWord = Math.max(...r.profile.name.split(/\s+/).map((w) => c.measureText(w).width));
+  headingSize = Math.floor(headingSize * Math.min(1, (W - 2 * P) / widestWord));
   c.font = `${headingSize}px ${HEADING}`;
   for (const line of wrapLines(c, r.profile.name, W - 2 * P)) {
     y += headingSize * 1.02;
@@ -153,7 +156,8 @@ export async function renderShareImage(r: Report, name: string, format: ShareFor
       c.font = `800 34px ${BODY}`;
       let x = left;
       let pillY = topicsY + 30;
-      for (const [i, word] of r.topWords.slice(0, 5).entries()) {
+      for (const [i, topic] of r.topWords.slice(0, 5).entries()) {
+        const word = truncate(c, topic, W - 2 * left - 56);
         const width = c.measureText(word).width + 56;
         if (x + width > W - left) {
           x = left;

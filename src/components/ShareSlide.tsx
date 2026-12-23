@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { formatNumber, MONTHS, MONTHS_SHORT } from '../lib/format';
+import { MONTHS, MONTHS_SHORT } from '../lib/format';
 import type { ShareFormat } from '../lib/shareImage';
 import type { Report } from '../lib/types';
 import { Confetti } from './effects';
 import { SampleTag } from './slides';
+import { Stats } from './Stats';
 
 interface Props {
   report: Report;
@@ -39,12 +40,14 @@ export function ShareSlide({ report: r, name, demo, onImage, onRestart }: Props)
       <div className="share">
         <span className="k">Retrospectiva Claude {r.year}{name && ` · ${name}`}</span>
         <h2>{r.profile.name}</h2>
-        <div className="stats">
-          <div><b>{formatNumber(r.conversations)}</b>conversas</div>
-          <div><b>{MONTHS_SHORT[r.peakMonth]}</b>mês pico</div>
-          <div><b>{r.bestStreak}</b>dias seguidos</div>
-          <div><b>{r.peakHour}h</b>horário favorito</div>
-        </div>
+        <Stats
+          items={[
+            [r.conversations, 'conversas'],
+            [MONTHS_SHORT[r.peakMonth], 'mês pico'],
+            [r.bestStreak, 'dias seguidos'],
+            [`${r.peakHour}h`, 'horário favorito'],
+          ]}
+        />
         {r.topWords[0] && <span>Tema número 1: <strong>{r.topWords[0]}</strong></span>}
       </div>
       <p className="k">Compartilhe no Instagram</p>

@@ -3,6 +3,7 @@ import { formatDay, MONTHS, MONTHS_SHORT, periodOfDay, WEEKDAYS } from '../lib/f
 import type { Report } from '../lib/types';
 import { CountUp, TypeIn } from './effects';
 import type { SlideTheme } from './Slide';
+import { fitStyle, Stats } from './Stats';
 
 export const THEMES = {
   orange: { bg: '#ff5a36', fg: '#1a1410' },
@@ -40,7 +41,7 @@ function PeriodChart({ hours }: { hours: number[] }) {
   const max = Math.max(1, ...totals);
   const top = totals.indexOf(Math.max(...totals));
   return (
-    <div className="hbars">
+    <div className="hbars" style={fitStyle(...totals)}>
       {PERIODS.map((label, i) => (
         <div key={label} className={i === top ? 'top' : ''}>
           {label}
@@ -76,12 +77,15 @@ export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] 
         <>
           <p className="k">Em números</p>
           <h2>Foram muitas ideias trocadas</h2>
-          <div className="stats">
-            <div><b><CountUp value={r.conversations} /></b>conversas</div>
-            <div><b><CountUp value={r.messages} /></b>mensagens</div>
-            <div><b><CountUp value={r.words} /></b>palavras</div>
-            <div><b><CountUp value={r.activeDays} /></b>dias com conversa</div>
-          </div>
+          <Stats
+            animated
+            items={[
+              [r.conversations, 'conversas'],
+              [r.messages, 'mensagens'],
+              [r.words, 'palavras'],
+              [r.activeDays, 'dias com conversa'],
+            ]}
+          />
         </>
       ),
     },
@@ -117,7 +121,7 @@ export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] 
       content: (
         <>
           <p className="k">Sequência recorde</p>
-          <div className="big"><CountUp value={r.bestStreak} /></div>
+          <div className="big" style={fitStyle(r.bestStreak)}><CountUp value={r.bestStreak} /></div>
           <h2>{r.bestStreak === 1 ? 'dia' : 'dias seguidos'} conversando com o Claude</h2>
           <p>Sem pular um dia sequer.</p>
         </>
@@ -147,7 +151,7 @@ export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] 
       content: (
         <>
           <p className="k">A conversa mais longa</p>
-          <div className="big accent"><CountUp value={r.longest.messages} /></div>
+          <div className="big accent" style={fitStyle(r.longest.messages)}><CountUp value={r.longest.messages} /></div>
           <h2>mensagens numa conversa só</h2>
           <div className="card"><b>{r.longest.title}</b>começou em {formatDay(r.longest.date)}</div>
         </>
