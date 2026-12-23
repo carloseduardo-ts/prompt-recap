@@ -149,6 +149,8 @@ export const en: Messages = {
     preview: 'Preview of the image for Instagram',
     story: '9:16 format, for stories.',
     post: 'Square format, for the feed.',
+    share: 'Share',
+    shareFailed: 'Sharing didn’t work here. Save the image and post it from the app.',
     save: 'Save image',
     saved: 'Done! Now just open Instagram and post it.',
     close: 'Close',

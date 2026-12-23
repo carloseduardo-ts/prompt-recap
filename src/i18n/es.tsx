@@ -151,6 +151,8 @@ export const es: Messages = {
     preview: 'Vista previa de la imagen para Instagram',
     story: 'Formato 9:16, para historias.',
     post: 'Formato cuadrado, para el feed.',
+    share: 'Compartir',
+    shareFailed: 'No se pudo compartir aquí. Guarda la imagen y publícala desde la app.',
     save: 'Guardar imagen',
     saved: '¡Listo! Ahora solo abre Instagram y publícala.',
     close: 'Cerrar',

@@ -120,7 +120,8 @@ export function Deck({ report, name, demo, onClose }: Props) {
 
   async function openImage(format: ShareFormat) {
     const blob = await renderShareImage(report, name, format, demo, i18n);
-    setImage({ url: URL.createObjectURL(blob), filename: shareImageName(report, format), format });
+    const file = new File([blob], shareImageName(report, format), { type: blob.type });
+    setImage({ url: URL.createObjectURL(file), file, format });
   }
 
   const playing = playback === 'playing';

@@ -158,6 +158,8 @@ export const pt = {
     preview: 'Prévia da imagem para o Instagram',
     story: 'Formato 9:16, para os stories.',
     post: 'Formato quadrado, para o feed.',
+    share: 'Compartilhar',
+    shareFailed: 'Não deu para compartilhar aqui. Salve a imagem e poste pelo app.',
     save: 'Salvar imagem',
     saved: 'Pronto! Agora é só abrir o Instagram e postar.',
     close: 'Fechar',

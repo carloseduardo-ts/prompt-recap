@@ -4,14 +4,26 @@ import type { ShareFormat } from '../lib/shareImage';
 
 export interface ShareImage {
   url: string;
-  filename: string;
+  file: File;
   format: ShareFormat;
 }
 
 export function ShareModal({ image, onClose }: { image: ShareImage; onClose: () => void }) {
   const t = useI18n().t.modal;
   const dialog = useRef<HTMLDialogElement>(null);
-  const [saved, setSaved] = useState(false);
+  const [message, setMessage] = useState(t[image.format]);
+  const shareData = { files: [image.file] };
+  // só alguns navegadores, quase sempre em celulares, compartilham arquivos
+  const canShare = navigator.canShare?.(shareData) ?? false;
+
+  async function share() {
+    try {
+      await navigator.share(shareData);
+    } catch (e) {
+      // AbortError: a pessoa fechou o menu sem escolher um app
+      if (!(e instanceof DOMException && e.name === 'AbortError')) setMessage(t.shareFailed);
+    }
+  }
 
   // showModal cuida do foco, do Esc e de bloquear o que está atrás
   useEffect(() => {
@@ -29,9 +41,15 @@ export function ShareModal({ image, onClose }: { image: ShareImage; onClose: () 
     >
       <div className="box">
         <img src={image.url} alt={t.preview} />
-        <p role="status">{saved ? t.saved : t[image.format]}</p>
+        <p role="status">{message}</p>
         <div className="row">
-          <a className="btn solid" href={image.url} download={image.filename} onClick={() => setSaved(true)}>
+          {canShare && <button className="btn solid" type="button" onClick={share}>{t.share}</button>}
+          <a
+            className={`btn${canShare ? '' : ' solid'}`}
+            href={image.url}
+            download={image.file.name}
+            onClick={() => setMessage(t.saved)}
+          >
             {t.save}
           </a>
           <button className="btn" type="button" onClick={onClose}>{t.close}</button>
