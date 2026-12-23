@@ -34,3 +34,7 @@ Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
 - `src/lib/vocabulary.ts`: palavras ignoradas e perfis do ano
 - `src/components/slides.tsx`: conteúdo das telas
 - `src/lib/shareImage.ts`: desenho da imagem do Instagram
+
+## Contribuições
+
+Contribuições são bem-vindas. Sinta-se à vontade para abrir uma issue ou enviar um pull request.
