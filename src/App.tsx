@@ -40,7 +40,7 @@ export function App() {
     const id = ++lastLoad.current;
     const isCurrent = () => id === lastLoad.current;
     setSource(null);
-    setStatus('Lendo o arquivo…');
+    setStatus('Juntando suas melhores conversas…');
     try {
       const { conversations, firstName } = await readExport(file, (p) => isCurrent() && setStatus(`Abrindo… ${p}%`));
       if (!isCurrent()) return;
@@ -54,10 +54,15 @@ export function App() {
     }
   }
 
-  function showDemo() {
+  function reset() {
     lastLoad.current++; // descarta uma leitura em andamento
-    const year = new Date().getFullYear();
+    setSource(null);
     setStatus('');
+  }
+
+  function showDemo() {
+    reset();
+    const year = new Date().getFullYear();
     begin({ conversations: demoConversations(year), years: [year], demo: true });
   }
 
@@ -70,7 +75,8 @@ export function App() {
         status={status}
         years={source && source.years.length > 1 ? source.years : []}
         onPickYear={(year) => source && open(source, year)}
-        onFile={load}
+        onFileChange={reset}
+        onGenerate={load}
         onDemo={showDemo}
       />
       {session && (

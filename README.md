@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173. Sem um arquivo exportado, use "Ver com dados de exemplo".
+Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
 
 ## Outros comandos
 

@@ -4,6 +4,11 @@ export const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'se
 
 export const formatNumber = (n: number) => n.toLocaleString('pt-BR');
 
+export const formatFileSize = (bytes: number) =>
+  bytes < 1e6
+    ? `${formatNumber(Math.ceil(bytes / 1e3))} KB`
+    : `${(bytes / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+
 export const formatDay = (d: Date) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
 
 export const periodOfDay = (hour: number) =>
