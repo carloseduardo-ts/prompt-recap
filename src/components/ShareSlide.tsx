@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { APP_NAME } from '../lib/app';
 import { MONTHS, MONTHS_SHORT } from '../lib/format';
 import type { ShareFormat } from '../lib/shareImage';
 import type { Report } from '../lib/types';
@@ -16,7 +17,7 @@ interface Props {
 
 function caption(r: Report): string {
   const topic = r.topWords[0] ? ` Tema número 1: ${r.topWords[0]}.` : '';
-  return `Minha retrospectiva Claude ${r.year}: ${r.profile.name} ✨ ${r.conversations} conversas, pico em ${MONTHS[r.peakMonth]}, ${r.bestStreak} dias seguidos e horário favorito às ${r.peakHour}h.${topic}`;
+  return `Meu ${APP_NAME} ${r.year}: ${r.profile.name} ✨ ${r.conversations} conversas, pico em ${MONTHS[r.peakMonth]}, ${r.bestStreak} dias seguidos e horário favorito às ${r.peakHour}h.${topic}`;
 }
 
 export function ShareSlide({ report: r, name, demo, onImage, onRestart }: Props) {
@@ -38,7 +39,7 @@ export function ShareSlide({ report: r, name, demo, onImage, onRestart }: Props)
   return (
     <>
       <div className="share">
-        <span className="k">Retrospectiva Claude {r.year}{name && ` · ${name}`}</span>
+        <span className="k">{APP_NAME} {r.year}{name && ` · ${name}`}</span>
         <h2>{r.profile.name}</h2>
         <Stats
           items={[

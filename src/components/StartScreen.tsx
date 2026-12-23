@@ -1,4 +1,5 @@
 import { useState, type DragEvent } from 'react';
+import { APP_NAME } from '../lib/app';
 import { formatFileSize } from '../lib/format';
 import { PhonePreview } from './PhonePreview';
 
@@ -39,14 +40,15 @@ export function StartScreen({
   return (
     <section className="start" inert={hidden}>
       <header>
-        Retrospectiva Claude<span>edição {currentYear}</span>
+        {APP_NAME}<span>edição {currentYear}</span>
       </header>
       <main>
         <div>
           <div className="year">{currentYear}</div>
-          <h1>Seu ano com o Claude, tela por tela</h1>
+          <h1>Seu ano em prompts, tela por tela</h1>
           <p className="lead">
-            Conversas, temas, horários e o seu perfil do ano, num resumo animado para guardar e postar no Instagram.
+            Uma retrospectiva das suas conversas com o Claude: temas, horários e o seu perfil do ano, num resumo animado
+            para guardar e postar no Instagram.
           </p>
           <div className="panel">
             <ol className="steps">
@@ -149,6 +151,7 @@ export function StartScreen({
         </div>
         <PhonePreview />
       </main>
+      <footer>Projeto independente, sem vínculo com a Anthropic. Claude é uma marca da Anthropic.</footer>
     </section>
   );
 }

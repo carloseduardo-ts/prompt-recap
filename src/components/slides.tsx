@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { APP_NAME } from '../lib/app';
 import { formatDay, formatNumber, MONTHS, MONTHS_SHORT, periodOfDay, WEEKDAYS } from '../lib/format';
 import type { Report } from '../lib/types';
 import { CountUp, TypeIn } from './effects';
@@ -96,7 +97,7 @@ export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] 
       theme: THEMES.orange,
       content: (
         <>
-          <p className="k">Retrospectiva {r.year}</p>
+          <p className="k">{APP_NAME} {r.year}</p>
           <h2 className="huge">{name ? `${name}, este` : 'Este'} foi o seu ano com o Claude</h2>
           <p>As telas avançam sozinhas. Toque em ‹ › para ir no seu ritmo.</p>
           {demo && <SampleTag />}

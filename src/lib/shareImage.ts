@@ -1,3 +1,4 @@
+import { APP_NAME } from './app';
 import { formatNumber, MONTHS_SHORT } from './format';
 import type { Report } from './types';
 
@@ -45,7 +46,7 @@ function truncate(c: Ctx, text: string, maxWidth: number): string {
   return `${s}…`;
 }
 
-export const shareImageName = (r: Report, format: ShareFormat) => `retrospectiva-claude-${r.year}-${format}.png`;
+export const shareImageName = (r: Report, format: ShareFormat) => `prompt-recap-${r.year}-${format}.png`;
 
 /** Desenha a imagem 9:16 (story) ou 1:1 (post) para o Instagram. */
 export async function renderShareImage(r: Report, name: string, format: ShareFormat, demo: boolean): Promise<Blob> {
@@ -73,7 +74,7 @@ export async function renderShareImage(r: Report, name: string, format: ShareFor
   c.fillStyle = INK;
   let y = square ? 130 : 220;
   c.font = `800 ${square ? 34 : 42}px ${BODY}`;
-  c.fillText(`Retrospectiva Claude ${r.year}`, P, y);
+  c.fillText(`${APP_NAME} ${r.year}`, P, y);
   if (name) {
     y += square ? 50 : 62;
     c.font = `600 ${square ? 32 : 40}px ${BODY}`;
@@ -174,7 +175,7 @@ export async function renderShareImage(r: Report, name: string, format: ShareFor
 
     c.fillStyle = INK;
     c.font = `800 34px ${BODY}`;
-    c.fillText('Faça a sua: retrospectiva do Claude', P, H - P - 40);
+    c.fillText(`Faça o seu ${APP_NAME}`, P, H - P - 40);
   }
 
   if (demo) {

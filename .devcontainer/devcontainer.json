@@ -1,5 +1,5 @@
 {
-  "name": "Claude Recap",
+  "name": "Prompt Recap",
   "image": "node:24",
   "remoteUser": "node",
   "forwardPorts": [5173],

@@ -1,5 +1,5 @@
 {
-  "name": "claude-recap",
+  "name": "prompt-recap",
   "private": true,
   "version": "1.0.0",
   "type": "module",
