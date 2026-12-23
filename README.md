@@ -37,9 +37,16 @@ Os cabeçalhos de segurança ficam em `public/_headers`.
 ## Onde mexer
 
 - `src/lib/analyze.ts`: cálculos da retrospectiva
-- `src/lib/vocabulary.ts`: palavras ignoradas e perfis do ano
+- `src/lib/vocabulary.ts`: palavras ignoradas e palavras de cada perfil, em todos os idiomas
+- `src/i18n/`: textos em português, inglês e espanhol
 - `src/components/slides.tsx`: conteúdo das telas
 - `src/lib/shareImage.ts`: desenho da imagem do Instagram
+
+## Adicionar um idioma
+
+1. Copie `src/i18n/en.tsx` e traduza os textos. O TypeScript acusa o que faltar.
+2. Registre o idioma em `MESSAGES` e `LANGUAGES`, em `src/i18n/index.tsx`.
+3. Acrescente as palavras dele em `src/lib/vocabulary.ts`, para os temas e o perfil funcionarem.
 
 ## Contribuições
 

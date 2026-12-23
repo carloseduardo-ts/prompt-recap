@@ -20,10 +20,10 @@ describe('readExport', () => {
     expect((await readExport(file, noop)).conversations).toHaveLength(1);
   });
 
-  it('explica os erros', async () => {
-    await expect(readExport(await zipFile({ 'x.txt': '' }), noop)).rejects.toThrow('conversations.json');
-    await expect(readExport(new File(['[]'], 'a.json'), noop)).rejects.toThrow('não tem conversas');
-    await expect(readExport(new File(['oi'], 'a.json'), noop)).rejects.toThrow('JSON válido');
-    await expect(readExport(new File(['oi'], 'a.zip'), noop)).rejects.toThrow('corrompido');
+  it('identifica os erros', async () => {
+    await expect(readExport(await zipFile({ 'x.txt': '' }), noop)).rejects.toThrow('missingConversations');
+    await expect(readExport(new File(['[]'], 'a.json'), noop)).rejects.toThrow('noConversations');
+    await expect(readExport(new File(['oi'], 'a.json'), noop)).rejects.toThrow('invalidJson');
+    await expect(readExport(new File(['oi'], 'a.zip'), noop)).rejects.toThrow('corruptZip');
   });
 });

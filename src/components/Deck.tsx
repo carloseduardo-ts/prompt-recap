@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useI18n } from '../i18n';
 import { prefersReducedMotion } from '../lib/motion';
 import { renderShareImage, shareImageName, type ShareFormat } from '../lib/shareImage';
 import type { Report } from '../lib/types';
@@ -30,7 +31,9 @@ interface Props {
 }
 
 export function Deck({ report, name, demo, onClose }: Props) {
-  const slides = useMemo(() => buildSlides(report, name, demo), [report, name, demo]);
+  const i18n = useI18n();
+  const t = i18n.t.deck;
+  const slides = useMemo(() => buildSlides(report, name, demo, i18n), [report, name, demo, i18n]);
   const last = slides.length; // o slide de compartilhar vem depois dos demais
   const deck = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(-1);
@@ -116,17 +119,17 @@ export function Deck({ report, name, demo, onClose }: Props) {
   }
 
   async function openImage(format: ShareFormat) {
-    const blob = await renderShareImage(report, name, format, demo);
+    const blob = await renderShareImage(report, name, format, demo, i18n);
     setImage({ url: URL.createObjectURL(blob), filename: shareImageName(report, format), format });
   }
 
   const playing = playback === 'playing';
-  const speedLabel = `${speed.toLocaleString('pt-BR')}×`;
+  const speedLabel = `${i18n.formatNumber(speed)}×`;
 
   return (
     <section
       className={`wrap ${playback}${slides[current]?.theme === THEMES.cream ? ' light' : ''}`}
-      aria-label="Retrospectiva"
+      aria-label={t.label}
       style={{ '--dur': `${slideMs}ms` } as CSSProperties}
     >
       <div className="bars" aria-hidden="true">
@@ -137,10 +140,10 @@ export function Deck({ report, name, demo, onClose }: Props) {
           />
         ))}
       </div>
-      <button className="corner speed" type="button" aria-label={`Velocidade: ${speedLabel}`} title="Mudar velocidade" onClick={changeSpeed}>
+      <button className="corner speed" type="button" aria-label={t.speed(speedLabel)} title={t.changeSpeed} onClick={changeSpeed}>
         {speedLabel}
       </button>
-      <button className="corner close" type="button" onClick={onClose}>Sair</button>
+      <button className="corner close" type="button" onClick={onClose}>{t.close}</button>
       <div className="deck" ref={deck}>
         {slides.map((s, i) => (
           <Slide key={s.id} theme={s.theme} active={i === current}>{s.content}</Slide>
@@ -150,11 +153,11 @@ export function Deck({ report, name, demo, onClose }: Props) {
         </Slide>
       </div>
       <div className="nav">
-        <button type="button" aria-label="Anterior" onClick={() => goTo(current - 1)}><Icon name="previous" /></button>
-        <button type="button" aria-label={playing ? 'Pausar' : 'Reproduzir'} onClick={togglePlay}>
+        <button type="button" aria-label={t.previous} onClick={() => goTo(current - 1)}><Icon name="previous" /></button>
+        <button type="button" aria-label={playing ? t.pause : t.play} onClick={togglePlay}>
           <Icon name={playing ? 'pause' : 'play'} />
         </button>
-        <button type="button" aria-label="Próxima" onClick={() => goTo(current + 1)}><Icon name="next" /></button>
+        <button type="button" aria-label={t.next} onClick={() => goTo(current + 1)}><Icon name="next" /></button>
       </div>
       {image && <ShareModal image={image} onClose={() => setImage(null)} />}
     </section>

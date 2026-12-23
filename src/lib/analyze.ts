@@ -1,5 +1,5 @@
 import type { Conversation, ConversationRef, Message, Report } from './types';
-import { DEFAULT_PROFILE, PROFILES, STOP_WORDS } from './vocabulary';
+import { PROFILES, STOP_WORDS } from './vocabulary';
 
 const MIN_WORD_LENGTH = 4;
 const TITLE_WEIGHT = 3;
@@ -12,7 +12,7 @@ function textOf(m: Message): string {
   return m.content.filter((c) => c?.type === 'text').map((c) => c?.text ?? '').join(' ');
 }
 
-const tokenize = (s: string): string[] => s.toLowerCase().match(/[a-zà-ú]+/g) ?? [];
+const tokenize = (s: string): string[] => s.toLowerCase().match(/\p{L}+/gu) ?? [];
 const isRelevant = (w: string) => w.length >= MIN_WORD_LENGTH && !STOP_WORDS.has(w);
 const messagesOf = (c: Conversation) => (Array.isArray(c.chat_messages) ? c.chat_messages : []);
 const indexOfMax = (xs: number[]) => xs.indexOf(Math.max(...xs));
@@ -97,9 +97,9 @@ export function analyze(conversations: Conversation[], year: number): Report {
     if (!inYear) continue;
     conversationCount++;
     messageCount += inYear;
-    const title = c.name?.trim() || 'Conversa sem título';
+    const title = c.name?.trim() || null;
     const date = new Date(c.created_at ?? messages[0]?.created_at ?? 0);
-    for (const w of tokenize(title)) if (isRelevant(w)) increment(wordFrequency, w, TITLE_WEIGHT);
+    for (const w of tokenize(title ?? '')) if (isRelevant(w)) increment(wordFrequency, w, TITLE_WEIGHT);
     if (!longest || inYear > longest.messages) longest = { title, date, messages: inYear };
     if (!first || date < first.date) first = { title, date };
     if (!last || date > last.date) last = { title, date };
@@ -126,6 +126,6 @@ export function analyze(conversations: Conversation[], year: number): Report {
     last,
     topWords: [...wordFrequency].sort(byCountDesc).slice(0, TOP_WORDS).map(([w]) => w),
     topOpening: topOpening ? { text: topOpening[0], count: topOpening[1] } : null,
-    profile: profileScores[bestProfile] > 0 ? PROFILES[bestProfile] : DEFAULT_PROFILE,
+    profile: profileScores[bestProfile] > 0 ? PROFILES[bestProfile].id : 'curiosity',
   };
 }

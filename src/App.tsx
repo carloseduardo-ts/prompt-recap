@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Deck } from './components/Deck';
 import { StartScreen } from './components/StartScreen';
+import { useI18n } from './i18n';
 import { analyze, availableYears } from './lib/analyze';
 import { demoConversations } from './lib/demo';
-import { formatNumber } from './lib/format';
-import { readExport } from './lib/readExport';
+import { ExportError, readExport, type ExportErrorCode } from './lib/readExport';
 import type { Conversation, Report } from './lib/types';
 
 interface Session {
@@ -20,9 +20,17 @@ interface Source {
   demo: boolean;
 }
 
+/** Guardado sem texto pronto, para acompanhar a troca de idioma. */
+type Status =
+  | { type: 'loading' }
+  | { type: 'opening'; percent: number }
+  | { type: 'found'; count: number }
+  | { type: 'failed'; reason: ExportErrorCode | 'unknown' };
+
 export function App() {
+  const { t, formatNumber } = useI18n();
   const [name, setName] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<Status | null>(null);
   const [source, setSource] = useState<Source | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const lastLoad = useRef(0);
@@ -40,30 +48,48 @@ export function App() {
     const id = ++lastLoad.current;
     const isCurrent = () => id === lastLoad.current;
     setSource(null);
-    setStatus('Juntando suas melhores conversas…');
+    setStatus({ type: 'loading' });
     try {
-      const { conversations, firstName } = await readExport(file, (p) => isCurrent() && setStatus(`Abrindo… ${p}%`));
+      const { conversations, firstName } = await readExport(
+        file,
+        (percent) => isCurrent() && setStatus({ type: 'opening', percent }),
+      );
       if (!isCurrent()) return;
       const years = availableYears(conversations);
-      if (!years.length) throw new Error('não encontrei mensagens com data nesse arquivo.');
+      if (!years.length) throw new ExportError('noDates');
       if (firstName) setName((n) => n || firstName);
-      setStatus(`${formatNumber(conversations.length)} conversas encontradas.`);
+      setStatus({ type: 'found', count: conversations.length });
       begin({ conversations, years, demo: false });
     } catch (e) {
-      if (isCurrent()) setStatus(`Não consegui ler: ${e instanceof Error ? e.message : 'arquivo inválido.'}`);
+      if (isCurrent()) setStatus({ type: 'failed', reason: e instanceof ExportError ? e.code : 'unknown' });
     }
   }
 
   function reset() {
     lastLoad.current++; // descarta uma leitura em andamento
     setSource(null);
-    setStatus('');
+    setStatus(null);
   }
 
   function showDemo() {
     reset();
     const year = new Date().getFullYear();
-    begin({ conversations: demoConversations(year), years: [year], demo: true });
+    begin({ conversations: demoConversations(year, t.demo), years: [year], demo: true });
+  }
+
+  function statusText(): string {
+    switch (status?.type) {
+      case 'loading':
+        return t.status.loading;
+      case 'opening':
+        return t.status.opening(status.percent);
+      case 'found':
+        return t.status.found(status.count, formatNumber(status.count));
+      case 'failed':
+        return t.status.failed(t.errors[status.reason]);
+      default:
+        return '';
+    }
   }
 
   return (
@@ -72,7 +98,7 @@ export function App() {
         hidden={session !== null}
         name={name}
         onNameChange={setName}
-        status={status}
+        status={statusText()}
         years={source && source.years.length > 1 ? source.years : []}
         onPickYear={(year) => source && open(source, year)}
         onFileChange={reset}

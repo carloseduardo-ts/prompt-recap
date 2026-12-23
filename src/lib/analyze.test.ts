@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { en } from '../i18n/en';
+import { es } from '../i18n/es';
+import { pt } from '../i18n/pt';
 import { analyze, availableYears } from './analyze';
 import { demoConversations } from './demo';
 import type { Conversation } from './types';
@@ -26,7 +29,7 @@ describe('analyze', () => {
 
   it('identifica perfil, temas e abertura, ignorando palavras comuns', () => {
     const r = analyze([conv('Treino', ['2025-03-01T08:00:00', '2025-03-01T08:01:00'], 'Quero correr maratona')], 2025);
-    expect(r.profile.name).toBe('Modo Movimento');
+    expect(r.profile).toBe('movement');
     expect(r.topWords).toEqual(['treino', 'correr', 'maratona']);
     expect(r.topOpening).toEqual({ text: 'quero correr', count: 2 });
   });
@@ -36,7 +39,7 @@ describe('analyze', () => {
       [{}, { chat_messages: [{ sender: 'human', created_at: '2025-03-01T08:00:00', content: [null, { type: 'text', text: 'olá mundo' }, { type: 'tool_use' }] }] }],
       2025,
     );
-    expect([r.words, r.longest?.title, r.profile.name]).toEqual([2, 'Conversa sem título', 'Modo Curiosidade']);
+    expect([r.words, r.longest?.title, r.profile]).toEqual([2, null, 'curiosity']);
   });
 
   it('estima os tokens de cada lado, só com o texto do ano', () => {
@@ -49,7 +52,17 @@ describe('analyze', () => {
     expect(analyze([{ chat_messages }], 2025).tokens).toEqual({ human: 10, claude: 100 });
   });
 
-  it('gera dados de exemplo dentro do ano', () => {
-    expect(availableYears(demoConversations(2025))).toEqual([2025]);
+  it('entende conversas em inglês e espanhol', () => {
+    const english = analyze([conv('Marathon plan', ['2025-03-01T08:00:00'], 'I want a running workout with my friends')], 2025);
+    expect(english.topWords).toEqual(['marathon', 'plan', 'running', 'workout', 'friends']);
+    const spanish = analyze([conv('Mañana', ['2025-03-01T08:00:00'], 'Necesito un entrenamiento para el pingüino')], 2025);
+    expect(spanish.topWords).toEqual(['mañana', 'entrenamiento', 'pingüino']);
+    expect([english.profile, spanish.profile]).toEqual(['movement', 'movement']);
+  });
+
+  it.each([pt, en, es])('gera dados de exemplo dentro do ano, com perfil: $locale', ({ demo }) => {
+    const conversations = demoConversations(2025, demo);
+    expect(availableYears(conversations)).toEqual([2025]);
+    expect(analyze(conversations, 2025).profile).not.toBe('curiosity');
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { formatNumber } from '../lib/format';
+import { useI18n } from '../i18n';
 import { prefersReducedMotion } from '../lib/motion';
 import { useSlideActive } from './Slide';
 
@@ -9,6 +9,7 @@ const CONFETTI_COLORS = ['#ff5a36', '#ffd23f', '#ff8fb1', '#2f6bff', '#fff7ef', 
 
 /** Conta de 0 até o valor quando o slide entra. */
 export function CountUp({ value }: { value: number }) {
+  const { formatNumber } = useI18n();
   const active = useSlideActive();
   const [shown, setShown] = useState(0);
 

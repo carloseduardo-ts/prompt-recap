@@ -1,5 +1,14 @@
 import type { Conversation } from './types';
 
+export type ExportErrorCode = 'invalidJson' | 'noConversations' | 'corruptZip' | 'missingConversations' | 'noDates';
+
+/** Problema no arquivo escolhido. O texto mostrado vem de src/i18n. */
+export class ExportError extends Error {
+  constructor(readonly code: ExportErrorCode) {
+    super(code);
+  }
+}
+
 export interface ExportData {
   conversations: Conversation[];
   /** Primeiro nome do dono da conta, quando o .zip traz o users.json. */
@@ -21,10 +30,10 @@ function parseConversations(json: string): Conversation[] {
   try {
     data = JSON.parse(json);
   } catch {
-    throw new Error('o arquivo não é um JSON válido.');
+    throw new ExportError('invalidJson');
   }
   const list = Array.isArray(data) ? data : data?.conversations;
-  if (!Array.isArray(list) || !list.length) throw new Error('o arquivo não tem conversas.');
+  if (!Array.isArray(list) || !list.length) throw new ExportError('noConversations');
   return list.filter((c) => c && typeof c === 'object');
 }
 
@@ -38,10 +47,10 @@ export async function readExport(file: File, onProgress: (percent: number) => vo
   try {
     zip = await JSZip.loadAsync(await file.arrayBuffer());
   } catch {
-    throw new Error('o .zip está corrompido ou incompleto.');
+    throw new ExportError('corruptZip');
   }
   const conversations = zip.file(/conversations\.json$/i)[0];
-  if (!conversations) throw new Error('não achei o conversations.json dentro do .zip.');
+  if (!conversations) throw new ExportError('missingConversations');
   const users = zip.file(/users\.json$/i)[0];
   const json = await conversations.async('string', (m) => onProgress(Math.round(m.percent)));
   return {

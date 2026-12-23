@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n';
 import type { ShareFormat } from '../lib/shareImage';
 
 export interface ShareImage {
@@ -7,12 +8,8 @@ export interface ShareImage {
   format: ShareFormat;
 }
 
-const HINT: Record<ShareFormat, string> = {
-  story: 'Formato 9:16, para os stories.',
-  post: 'Formato quadrado, para o feed.',
-};
-
 export function ShareModal({ image, onClose }: { image: ShareImage; onClose: () => void }) {
+  const t = useI18n().t.modal;
   const dialog = useRef<HTMLDialogElement>(null);
   const [saved, setSaved] = useState(false);
 
@@ -26,18 +23,18 @@ export function ShareModal({ image, onClose }: { image: ShareImage; onClose: () 
     <dialog
       ref={dialog}
       className="modal"
-      aria-label="Imagem para o Instagram"
+      aria-label={t.label}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="box">
-        <img src={image.url} alt="Prévia da imagem para o Instagram" />
-        <p role="status">{saved ? 'Pronto! Agora é só abrir o Instagram e postar.' : HINT[image.format]}</p>
+        <img src={image.url} alt={t.preview} />
+        <p role="status">{saved ? t.saved : t[image.format]}</p>
         <div className="row">
           <a className="btn solid" href={image.url} download={image.filename} onClick={() => setSaved(true)}>
-            Salvar imagem
+            {t.save}
           </a>
-          <button className="btn" type="button" onClick={onClose}>Fechar</button>
+          <button className="btn" type="button" onClick={onClose}>{t.close}</button>
         </div>
       </div>
     </dialog>

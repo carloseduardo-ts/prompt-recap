@@ -12,13 +12,11 @@ export interface Conversation {
   chat_messages?: Message[];
 }
 
-export interface Profile {
-  name: string;
-  description: string;
-}
+export type ProfileId = 'study' | 'business' | 'creation' | 'movement' | 'curiosity';
 
 export interface ConversationRef {
-  title: string;
+  /** null quando a conversa não tem título. */
+  title: string | null;
   date: Date;
 }
 
@@ -43,5 +41,5 @@ export interface Report {
   last: ConversationRef | null;
   topWords: string[];
   topOpening: { text: string; count: number } | null;
-  profile: Profile;
+  profile: ProfileId;
 }
