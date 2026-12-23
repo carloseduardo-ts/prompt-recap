@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { formatDay, MONTHS, MONTHS_SHORT, periodOfDay, WEEKDAYS } from '../lib/format';
+import { formatDay, formatNumber, MONTHS, MONTHS_SHORT, periodOfDay, WEEKDAYS } from '../lib/format';
 import type { Report } from '../lib/types';
 import { CountUp, TypeIn } from './effects';
 import type { SlideTheme } from './Slide';
@@ -11,6 +11,7 @@ export const THEMES = {
   yellow: { bg: '#ffd23f', fg: '#1a1410' },
   green: { bg: '#0f3d3e', fg: '#fff7ef' },
   blue: { bg: '#2f6bff', fg: '#fff7ef' },
+  cream: { bg: '#fff7ef', fg: '#1a1410' },
   pink: { bg: '#ff8fb1', fg: '#1a1410' },
 } satisfies Record<string, SlideTheme>;
 
@@ -20,6 +21,8 @@ export interface SlideDef {
   content: ReactNode;
 }
 
+const TOKENS_PER_BOOK = 120_000;
+const PAGES_PER_BOOK = 300;
 const PERIODS = ['Madrugada', 'Manhã', 'Tarde', 'Noite'];
 
 function MonthChart({ months, peak }: { months: number[]; peak: number }) {
@@ -36,20 +39,49 @@ function MonthChart({ months, peak }: { months: number[]; peak: number }) {
   );
 }
 
-function PeriodChart({ hours }: { hours: number[] }) {
-  const totals = PERIODS.map((_, i) => hours.slice(i * 6, i * 6 + 6).reduce((a, b) => a + b, 0));
-  const max = Math.max(1, ...totals);
-  const top = totals.indexOf(Math.max(...totals));
+interface Bar {
+  label: string;
+  value: number;
+  highlight: boolean;
+  color?: string;
+}
+
+function BarChart({ bars }: { bars: Bar[] }) {
+  const max = Math.max(1, ...bars.map((b) => b.value));
   return (
-    <div className="hbars" style={fitStyle(...totals)}>
-      {PERIODS.map((label, i) => (
-        <div key={label} className={i === top ? 'top' : ''}>
+    <div className="hbars" style={fitStyle(...bars.map((b) => b.value))}>
+      {bars.map(({ label, value, highlight, color }, i) => (
+        <div key={label} className={highlight ? 'top' : ''}>
           {label}
-          <span style={{ '--w': `${(totals[i] / max) * 100}%`, transitionDelay: `${300 + i * 150}ms` } as CSSProperties} />
-          <CountUp value={totals[i]} />
+          <span
+            style={{ '--w': `${(value / max) * 100}%`, transitionDelay: `${300 + i * 150}ms`, background: color } as CSSProperties}
+          />
+          <CountUp value={value} />
         </div>
       ))}
     </div>
+  );
+}
+
+function PeriodChart({ hours }: { hours: number[] }) {
+  const totals = PERIODS.map((_, i) => hours.slice(i * 6, i * 6 + 6).reduce((a, b) => a + b, 0));
+  const top = totals.indexOf(Math.max(...totals));
+  return <BarChart bars={PERIODS.map((label, i) => ({ label, value: totals[i], highlight: i === top }))} />;
+}
+
+/** Compara os tokens com livros ou, quando não chegam a um, com páginas. */
+function BookEquivalent({ tokens }: { tokens: number }) {
+  const books = tokens / TOKENS_PER_BOOK;
+  if (books < 1) {
+    const pages = Math.max(1, Math.round(books * PAGES_PER_BOOK));
+    return <p>Isso dá {pages === 1 ? 'cerca de' : 'umas'} <strong>{pages} {pages === 1 ? 'página' : 'páginas'}</strong> de livro.</p>;
+  }
+  const count = Math.round(books);
+  return (
+    <p>
+      Isso dá {count === 1 ? 'cerca de' : 'uns'} <strong>{formatNumber(count)} {count === 1 ? 'livro' : 'livros'}</strong> de{' '}
+      {PAGES_PER_BOOK} páginas.
+    </p>
   );
 }
 
@@ -57,6 +89,7 @@ export const SampleTag = () => <p className="sample">Dados de exemplo</p>;
 
 /** Todos os slides, menos o último (compartilhar), que tem interação própria. */
 export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] {
+  const totalTokens = r.tokens.human + r.tokens.claude;
   const slides: SlideDef[] = [
     {
       id: 'abertura',
@@ -124,6 +157,30 @@ export function buildSlides(r: Report, name: string, demo: boolean): SlideDef[] 
           <div className="big" style={fitStyle(r.bestStreak)}><CountUp value={r.bestStreak} /></div>
           <h2>{r.bestStreak === 1 ? 'dia' : 'dias seguidos'} conversando com o Claude</h2>
           <p>Sem pular um dia sequer.</p>
+        </>
+      ),
+    },
+    {
+      id: 'tokens',
+      theme: THEMES.cream,
+      content: (
+        <>
+          <p className="k">Tokens nas suas conversas (estimativa)</p>
+          <div className="big medium accent" style={fitStyle(`≈ ${formatNumber(totalTokens)}`)}>
+            ≈ <CountUp value={totalTokens} />
+          </div>
+          <h2>tokens de texto trocados com o Claude</h2>
+          <BarChart
+            bars={[
+              { label: 'Você', value: r.tokens.human, highlight: true },
+              { label: 'Claude', value: r.tokens.claude, highlight: true, color: 'var(--orange)' },
+            ]}
+          />
+          <BookEquivalent tokens={totalTokens} />
+          <p className="sample">
+            Conta feita com cerca de 4 caracteres por token, só com o texto que aparece nas conversas. O gasto real é
+            maior, porque o Claude relê a conversa a cada mensagem e também usa buscas, arquivos e instruções internas.
+          </p>
         </>
       ),
     },

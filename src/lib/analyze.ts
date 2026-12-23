@@ -4,6 +4,7 @@ import { DEFAULT_PROFILE, PROFILES, STOP_WORDS } from './vocabulary';
 const MIN_WORD_LENGTH = 4;
 const TITLE_WEIGHT = 3;
 const TOP_WORDS = 8;
+const CHARS_PER_TOKEN = 4;
 
 function textOf(m: Message): string {
   if (typeof m.text === 'string' && m.text) return m.text;
@@ -58,6 +59,8 @@ export function analyze(conversations: Conversation[], year: number): Report {
   let conversationCount = 0;
   let messageCount = 0;
   let wordCount = 0;
+  let humanChars = 0;
+  let claudeChars = 0;
   let longest: Report['longest'] = null;
   let first: ConversationRef | null = null;
   let last: ConversationRef | null = null;
@@ -75,17 +78,20 @@ export function analyze(conversations: Conversation[], year: number): Report {
       hours[d.getHours()]++;
       days.add(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 
-      const tokens = tokenize(textOf(m));
-      wordCount += tokens.length;
+      const text = textOf(m);
+      if (m.sender === 'human') humanChars += text.length;
+      else claudeChars += text.length;
+      const words = tokenize(text);
+      wordCount += words.length;
       if (m.sender !== 'human') continue;
-      for (const w of tokens) {
+      for (const w of words) {
         if (!isRelevant(w)) continue;
         increment(wordFrequency, w);
         PROFILES.forEach((p, i) => {
           if (p.keywords.has(w)) profileScores[i]++;
         });
       }
-      if (tokens.length >= 2) increment(openings, `${tokens[0]} ${tokens[1]}`);
+      if (words.length >= 2) increment(openings, `${words[0]} ${words[1]}`);
     }
 
     if (!inYear) continue;
@@ -107,6 +113,7 @@ export function analyze(conversations: Conversation[], year: number): Report {
     conversations: conversationCount,
     messages: messageCount,
     words: wordCount,
+    tokens: { human: Math.round(humanChars / CHARS_PER_TOKEN), claude: Math.round(claudeChars / CHARS_PER_TOKEN) },
     months,
     hours,
     activeDays: days.size,

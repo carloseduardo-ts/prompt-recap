@@ -39,6 +39,16 @@ describe('analyze', () => {
     expect([r.words, r.longest?.title, r.profile.name]).toEqual([2, 'Conversa sem título', 'Modo Curiosidade']);
   });
 
+  it('estima os tokens de cada lado, só com o texto do ano', () => {
+    const message = (sender: string, created_at: string, length: number) => ({ sender, created_at, text: 'a'.repeat(length) });
+    const chat_messages = [
+      message('human', '2025-03-01T08:00:00', 40),
+      message('assistant', '2025-03-01T08:01:00', 400),
+      message('human', '2024-03-01T08:00:00', 4000),
+    ];
+    expect(analyze([{ chat_messages }], 2025).tokens).toEqual({ human: 10, claude: 100 });
+  });
+
   it('gera dados de exemplo dentro do ano', () => {
     expect(availableYears(demoConversations(2025))).toEqual([2025]);
   });

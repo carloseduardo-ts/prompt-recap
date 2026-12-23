@@ -27,6 +27,8 @@ export interface Report {
   conversations: number;
   messages: number;
   words: number;
+  /** Estimativa, só com o texto visível das conversas. */
+  tokens: { human: number; claude: number };
   /** Mensagens por mês (0 = janeiro). */
   months: number[];
   /** Mensagens por hora do dia (0–23). */
