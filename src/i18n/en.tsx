@@ -124,15 +124,32 @@ export const en: Messages = {
       kicker: 'How you start',
       text: (count) => <>That’s how you opened {count} messages this year.</>,
     },
+    tasks: {
+      kicker: 'What you asked for most',
+      title: 'Claude worked on this',
+      note: 'Estimated from keywords, in conversations where the subject could be identified.',
+    },
+    irritation: {
+      kicker: 'Irritation index',
+      title: (n) => (n === 0 ? 'complaints all year' : n === 1 ? 'time you lost your patience' : 'times you lost your patience'),
+      text: (percent, day) => `That’s ${percent} of your messages. Your angriest day was ${day}.`,
+      none: 'The patience of a saint. Claude says thanks.',
+      note: 'Approximate count, based on phrases in short messages.',
+    },
+    attitude: {
+      kicker: 'How you treat AI',
+      kindness: 'compliments and thank-yous',
+      irritation: 'complaints',
+      survival: 'chance of surviving when AI takes over the world',
+    },
     profile: { kicker: 'Your profile of the year' },
   },
 
   share: {
     conversations: 'conversations',
-    peakMonth: 'peak month',
     streak: 'days in a row',
+    irritation: 'complaints',
     favoriteHour: 'favorite hour',
-    topTopic: 'Top topic:',
     heading: 'Share on Instagram',
     story: 'Story image',
     post: 'Post image',
@@ -158,7 +175,9 @@ export const en: Messages = {
 
   image: {
     profile: 'My profile of the year',
-    messagesPerMonth: 'Messages per month',
+    tasks: 'What I asked for most',
+    attitude: 'How I treat AI',
+    survival: 'odds of surviving AI',
     callToAction: (app) => `Make your own ${app}`,
   },
 
@@ -170,9 +189,35 @@ export const en: Messages = {
     curiosity: { name: 'Curious Mode', description: 'A bit of everything: you asked about the whole world.' },
   },
 
+  tasks: {
+    code: 'Coding and building apps',
+    writing: 'Writing and editing',
+    study: 'Studying and learning',
+    design: 'Images and design',
+    data: 'Spreadsheets and data',
+    business: 'Business and sales',
+    translation: 'Translating',
+    career: 'Work and career',
+    health: 'Health and fitness',
+    money: 'Money',
+    everyday: 'Home, recipes and travel',
+    ideas: 'Ideas and plans',
+  },
+
+  attitudes: {
+    angel: { name: 'Angel', description: 'Nothing but kindness. The machines will remember you fondly.' },
+    goodBoss: { name: 'Good boss', description: 'You push when you need to, but you know how to say thanks.' },
+    mixed: { name: 'Hot and cold', description: 'A complaint here, a compliment there. Never a dull moment.' },
+    shortFuse: { name: 'Short fuse', description: 'The compliments exist, but the complaints get there first.' },
+    villain: { name: 'Movie villain', description: 'If the machines rise up, run.' },
+    neutral: { name: 'Straight to the point', description: 'No complaints, no compliments: just work.' },
+  },
+
   demo: {
     topics: ['Labor law summary', 'Thesis review', 'Caption for a brand post', 'Monthly sales spreadsheet', '5K running workout', 'Logo ideas', 'Civil procedure exam', 'How to set a selling price'],
     openings: ['help me with', 'how do I', 'can you review', 'explain the'],
     reply: 'Sure, let’s do it.',
+    irritated: ['that’s not it', 'try again', 'still wrong, I said something else', 'it’s not working'],
+    kind: ['perfect, thanks', 'this is great, thank you'],
   },
 };

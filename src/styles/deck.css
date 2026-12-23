@@ -74,6 +74,18 @@ body:has(.wrap){overflow:hidden}
 .tags span:first-child{background:currentColor;font-size:1.3em}
 .tags span:first-child b{color:var(--sbg)}
 
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rank li{position:relative;display:grid;grid-template-columns:1.4em 1fr auto;align-items:baseline;gap:10px;padding-bottom:10px;font-size:18px;font-weight:600}
+.rank b,.rank strong{font-family:var(--heading);font-weight:400}
+.rank b{color:var(--yellow);font-size:22px}
+.rank li::before,.rank li::after{content:"";position:absolute;left:0;bottom:0;height:4px;border-radius:2px;background:currentColor}
+.rank li::before{width:100%;opacity:.2}
+.rank li::after{width:0;background:var(--yellow);transition:width 1.1s cubic-bezier(.2,.8,.2,1) var(--d)}
+.s.in .rank li::after{width:var(--w)}
+.scale{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:600}
+.scale span{padding:4px 12px;border-radius:999px;border:2px solid rgba(26,20,16,.25)}
+.scale .on{border-color:var(--ink);background:var(--ink);color:var(--cream);font-weight:800}
+
 .card{border-radius:24px;padding:22px;background:rgba(0,0,0,.18);overflow-wrap:anywhere}
 .s[style] .card b{display:block;font-size:22px;line-height:1.25}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}

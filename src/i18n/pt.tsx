@@ -133,15 +133,32 @@ export const pt = {
       kicker: 'Seu jeito de começar',
       text: (count: ReactNode): ReactNode => <>Foi assim que você abriu {count} mensagens este ano.</>,
     },
+    tasks: {
+      kicker: 'No que você mais pediu ajuda',
+      title: 'O Claude trabalhou nisso',
+      note: 'Estimativa por palavras-chave, nas conversas em que deu para identificar o assunto.',
+    },
+    irritation: {
+      kicker: 'Índice de irritação',
+      title: (n: number): string => (n === 0 ? 'broncas no ano inteiro' : n === 1 ? 'vez em que você perdeu a paciência' : 'vezes em que você perdeu a paciência'),
+      text: (percent: string, day: string) => `Foram ${percent} das suas mensagens. O dia mais bravo foi ${day}.`,
+      none: 'Paciência de santo. O Claude agradece.',
+      note: 'Contagem aproximada, por expressões em mensagens curtas.',
+    },
+    attitude: {
+      kicker: 'Como você trata a IA',
+      kindness: 'elogios e obrigados',
+      irritation: 'broncas',
+      survival: 'chance de sobreviver quando a IA dominar o mundo',
+    },
     profile: { kicker: 'Seu perfil do ano' },
   },
 
   share: {
     conversations: 'conversas',
-    peakMonth: 'mês pico',
     streak: 'dias seguidos',
+    irritation: 'broncas',
     favoriteHour: 'horário favorito',
-    topTopic: 'Tema número 1:',
     heading: 'Compartilhe no Instagram',
     story: 'Imagem para story',
     post: 'Imagem para post',
@@ -167,7 +184,9 @@ export const pt = {
 
   image: {
     profile: 'Meu perfil do ano',
-    messagesPerMonth: 'Mensagens por mês',
+    tasks: 'No que mais pedi ajuda',
+    attitude: 'Como eu trato a IA',
+    survival: 'chance de sobreviver à IA',
     callToAction: (app: string) => `Faça o seu ${app}`,
   },
 
@@ -179,10 +198,36 @@ export const pt = {
     curiosity: { name: 'Modo Curiosidade', description: 'Um pouco de tudo: você perguntou sobre o mundo inteiro.' },
   },
 
+  tasks: {
+    code: 'Programar e criar apps',
+    writing: 'Escrever e revisar textos',
+    study: 'Estudar e aprender',
+    design: 'Imagens e design',
+    data: 'Planilhas e dados',
+    business: 'Negócios e vendas',
+    translation: 'Traduzir',
+    career: 'Trabalho e carreira',
+    health: 'Saúde e treino',
+    money: 'Dinheiro',
+    everyday: 'Casa, receitas e viagens',
+    ideas: 'Ideias e planos',
+  },
+
+  attitudes: {
+    angel: { name: 'Anjo', description: 'Só carinho. As máquinas vão lembrar de você com ternura.' },
+    goodBoss: { name: 'Chefe gente boa', description: 'Cobra quando precisa, mas sabe agradecer.' },
+    mixed: { name: 'Morde e assopra', description: 'Uma bronca aqui, um elogio ali. Ninguém fica entediado.' },
+    shortFuse: { name: 'Pavio curto', description: 'O elogio existe, mas a bronca chega primeiro.' },
+    villain: { name: 'Vilão de novela', description: 'Se as máquinas se rebelarem, corra.' },
+    neutral: { name: 'Direto ao ponto', description: 'Nem bronca, nem elogio: só trabalho.' },
+  },
+
   demo: {
     topics: ['Resumo de direito do trabalho', 'Revisão do TCC', 'Legenda para post da marca', 'Planilha de vendas do mês', 'Treino de corrida de 5 km', 'Ideias de logo', 'Prova de processo civil', 'Como calcular preço de venda'],
     openings: ['me ajuda a', 'como faço', 'pode revisar', 'explica o'],
     reply: 'Claro, vamos lá.',
+    irritated: ['não é isso', 'de novo?', 'tá errado, eu disse outra coisa', 'não funcionou de novo'],
+    kind: ['perfeito, obrigado', 'ficou ótimo, valeu'],
   },
 };
 

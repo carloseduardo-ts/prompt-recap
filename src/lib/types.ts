@@ -14,6 +14,12 @@ export interface Conversation {
 
 export type ProfileId = 'study' | 'business' | 'creation' | 'movement' | 'curiosity';
 
+export type TaskId =
+  | 'code' | 'writing' | 'study' | 'design' | 'data' | 'business'
+  | 'translation' | 'career' | 'health' | 'money' | 'everyday' | 'ideas';
+
+export type AttitudeId = 'angel' | 'goodBoss' | 'mixed' | 'shortFuse' | 'villain' | 'neutral';
+
 export interface ConversationRef {
   /** null quando a conversa não tem título. */
   title: string | null;
@@ -42,4 +48,13 @@ export interface Report {
   topWords: string[];
   topOpening: { text: string; count: number } | null;
   profile: ProfileId;
+  /** Assuntos mais comuns; share é a fração das conversas com assunto identificado. */
+  tasks: { id: TaskId; share: number }[];
+  /** Mensagens da pessoa com sinais de irritação. */
+  irritation: { count: number; share: number; phrases: { text: string; count: number }[]; worstDay: Date | null };
+  /** Mensagens com elogio ou agradecimento. */
+  kindness: number;
+  attitude: AttitudeId;
+  /** "Chance de sobreviver à IA", em %. É só uma piada. */
+  survival: number;
 }

@@ -50,12 +50,12 @@ export function ShareSlide({ report: r, name, demo, onImage, onRestart }: Props)
         <Stats
           items={[
             [r.conversations, t.share.conversations],
-            [t.monthsShort[r.peakMonth], t.share.peakMonth],
+            [r.irritation.count, t.share.irritation],
             [r.bestStreak, t.share.streak],
             [t.hour(r.peakHour), t.share.favoriteHour],
           ]}
         />
-        {r.topWords[0] && <span>{t.share.topTopic} <strong>{r.topWords[0]}</strong></span>}
+        <span>{t.image.attitude}: <strong>{t.attitudes[r.attitude].name}</strong></span>
       </div>
       <p className="k">{t.share.heading}</p>
       <div className="ig">

@@ -37,6 +37,7 @@ export function createI18n(language: Language) {
     language,
     t,
     formatNumber,
+    formatPercent: (fraction: number) => formatNumber(fraction, { style: 'percent' }),
     formatDay: (d: Date) => d.toLocaleDateString(t.locale, { day: 'numeric', month: 'long' }),
     formatFileSize: (bytes: number) =>
       bytes < 1e6 ? `${formatNumber(Math.ceil(bytes / 1e3))} KB` : `${formatNumber(bytes / 1e6, { maximumFractionDigits: 1 })} MB`,

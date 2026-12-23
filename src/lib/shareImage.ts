@@ -8,6 +8,7 @@ const HEADING = '"Archivo Black", Impact, sans-serif';
 const BODY = 'Inter, system-ui, sans-serif';
 const INK = '#1a1410';
 const CREAM = '#fff7ef';
+const ORANGE = '#ff5a36';
 const YELLOW = '#ffd23f';
 const CREAM_SOFT = 'rgba(255,247,239,.8)';
 
@@ -46,6 +47,13 @@ function truncate(c: Ctx, text: string, maxWidth: number): string {
   return `${s}…`;
 }
 
+/** Escolhe a fonte, diminuindo o tamanho até o texto caber na largura. */
+function fitFont(c: Ctx, text: string, maxWidth: number, size: number, family: string, weight = 400) {
+  c.font = `${weight} ${size}px ${family}`;
+  const width = c.measureText(text).width;
+  if (width > maxWidth) c.font = `${weight} ${Math.floor((size * maxWidth) / width)}px ${family}`;
+}
+
 export const shareImageName = (r: Report, format: ShareFormat) => `prompt-recap-${r.year}-${format}.png`;
 
 /** Desenha a imagem 9:16 (story) ou 1:1 (post) para o Instagram. */
@@ -54,7 +62,7 @@ export async function renderShareImage(
   name: string,
   format: ShareFormat,
   demo: boolean,
-  { t, formatNumber }: I18n,
+  { t, formatNumber, formatPercent }: I18n,
 ): Promise<Blob> {
   const profile = t.profiles[r.profile].name;
   await Promise.allSettled(
@@ -70,7 +78,7 @@ export async function renderShareImage(
   canvas.height = H;
   const c = canvas.getContext('2d')!;
 
-  c.fillStyle = '#ff5a36';
+  c.fillStyle = ORANGE;
   c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(26,20,16,.12)';
   fillCircle(c, W - 60, square ? 90 : 180, square ? 230 : 330);
@@ -90,97 +98,115 @@ export async function renderShareImage(
   y += square ? 80 : 120;
   c.font = `800 ${square ? 30 : 36}px ${BODY}`;
   c.fillText(t.image.profile, P, y);
-  let headingSize = square ? 118 : 150;
+  let headingSize = square ? 98 : 140;
   c.font = `${headingSize}px ${HEADING}`;
-  const widestWord = Math.max(...profile.split(/\s+/).map((w) => c.measureText(w).width));
-  headingSize = Math.floor(headingSize * Math.min(1, (W - 2 * P) / widestWord));
+  // no post, o perfil fica em uma linha; no story, pode quebrar entre palavras
+  const unbreakable = square ? [profile] : profile.split(/\s+/);
+  const widest = Math.max(...unbreakable.map((part) => c.measureText(part).width));
+  headingSize = Math.floor(headingSize * Math.min(1, (W - 2 * P) / widest));
   c.font = `${headingSize}px ${HEADING}`;
-  for (const line of wrapLines(c, profile, W - 2 * P)) {
+  for (const line of square ? [profile] : wrapLines(c, profile, W - 2 * P)) {
     y += headingSize * 1.02;
     c.fillText(line, P, y);
   }
-  y += square ? 40 : 70;
+  y += square ? 40 : 60;
 
-  // cartão com os números
-  const cardHeight = square ? H - y - P - 10 : H - y - P - 110;
-  const cardBottom = y + cardHeight;
+  // Dois cartões dividem o espaço que sobra: números e assuntos em cima, atitude embaixo.
+  const width = W - 2 * P;
+  const inset = 50;
+  const left = P + inset;
+  const right = W - left;
+  const gap = square ? 20 : 24;
+  const attitudeHeight = square ? 136 : 220;
+  const bottom = square ? H - P : H - P - 95;
+  const cardHeight = bottom - y - gap - attitudeHeight;
+
+  const ranking = r.tasks.length
+    ? r.tasks.map(({ id, share }) => ({ label: t.tasks[id], share }))
+    : r.topWords.map((label) => ({ label, share: null }));
+  const rows = ranking.slice(0, square ? 1 : 3);
+  const statHeight = square ? 138 : 180;
+  const rowHeight = 68;
+  const paddingTop = square ? 38 : 50;
+  const rankingTitle = rows.length ? 50 : 0;
+  // a sobra (nome curto, perfil numa linha só) vira respiro entre as linhas
+  const used = paddingTop + 2 * statHeight + rankingTitle + rows.length * rowHeight + (square ? 0 : 20);
+  const air = Math.max(0, (cardHeight - used) / (2 + rows.length));
+
   c.fillStyle = INK;
-  fillRound(c, P, y, W - 2 * P, cardHeight, 48);
+  fillRound(c, P, y, width, cardHeight, 48);
 
   const stats = [
     [formatNumber(r.conversations), t.share.conversations],
-    [t.monthsShort[r.peakMonth], t.share.peakMonth],
-    [String(r.bestStreak), t.share.streak],
+    [formatNumber(r.irritation.count), t.share.irritation],
+    [formatNumber(r.bestStreak), t.share.streak],
     [t.hour(r.peakHour), t.share.favoriteHour],
   ];
-  const left = P + 50;
-  const columnWidth = (W - 2 * P - 120) / 2;
-  const top = y + (square ? 50 : 70);
+  const columnWidth = (width - 2 * inset - 30) / 2;
   stats.forEach(([value, label], i) => {
-    const x = left + (i % 2) * (columnWidth + 20);
-    const rowY = top + Math.floor(i / 2) * (square ? 170 : 200);
+    const x = left + (i % 2) * (columnWidth + 30);
+    const rowY = y + paddingTop + Math.floor(i / 2) * (statHeight + air);
     c.fillStyle = YELLOW;
-    c.fillRect(x, rowY, columnWidth - 20, 5);
+    c.fillRect(x, rowY, columnWidth, 5);
     c.fillStyle = CREAM;
-    let size = square ? 80 : 96;
-    c.font = `${size}px ${HEADING}`;
-    while (c.measureText(value).width > columnWidth - 20 && size > 40) {
-      size -= 6;
-      c.font = `${size}px ${HEADING}`;
-    }
-    c.fillText(value, x, rowY + (square ? 95 : 115));
-    c.font = `600 ${square ? 28 : 34}px ${BODY}`;
+    fitFont(c, value, columnWidth, square ? 72 : 92, HEADING);
+    c.fillText(value, x, rowY + (square ? 78 : 106));
+    c.font = `600 ${square ? 26 : 32}px ${BODY}`;
     c.fillStyle = CREAM_SOFT;
-    c.fillText(label, x, rowY + (square ? 135 : 160));
+    c.fillText(label, x, rowY + (square ? 112 : 150));
   });
 
-  if (!square) {
-    const captionY = top + 430;
+  if (rows.length) {
+    const rankingY = y + paddingTop + 2 * (statHeight + air) + 30;
     c.fillStyle = CREAM_SOFT;
     c.font = `800 32px ${BODY}`;
-    c.fillText(t.image.messagesPerMonth, left, captionY + 20);
-
-    const chartHeight = 180;
-    const chartBottom = captionY + 50 + chartHeight;
-    const barWidth = (W - 2 * P - 100) / 12;
-    const max = Math.max(1, ...r.months);
-    c.textAlign = 'center';
-    r.months.forEach((v, i) => {
-      const h = Math.max(6, (v / max) * chartHeight);
-      const x = left + i * barWidth;
-      c.fillStyle = i === r.peakMonth ? YELLOW : 'rgba(255,210,63,.35)';
-      fillRound(c, x + 4, chartBottom - h, barWidth - 8, h, 8);
-      c.fillStyle = 'rgba(255,247,239,.7)';
-      c.font = `600 22px ${BODY}`;
-      c.fillText(t.monthsShort[i], x + barWidth / 2, chartBottom + 34);
-    });
-    c.textAlign = 'left';
-
-    if (r.topWords.length) {
-      const topicsY = chartBottom + 80;
-      c.fillStyle = CREAM_SOFT;
-      c.font = `800 32px ${BODY}`;
-      c.fillText(t.slides.topics.kicker, left, topicsY);
-      c.font = `800 34px ${BODY}`;
-      let x = left;
-      let pillY = topicsY + 30;
-      for (const [i, topic] of r.topWords.slice(0, 5).entries()) {
-        const word = truncate(c, topic, W - 2 * left - 56);
-        const width = c.measureText(word).width + 56;
-        if (x + width > W - left) {
-          x = left;
-          pillY += 80;
-        }
-        if (pillY + 64 > cardBottom - 30) break;
-        c.fillStyle = i ? 'rgba(255,247,239,.14)' : '#ff8fb1';
-        fillRound(c, x, pillY, width, 64, 32);
-        c.fillStyle = i ? CREAM : INK;
-        c.fillText(word, x + 28, pillY + 44);
-        x += width + 14;
+    c.fillText(r.tasks.length ? t.image.tasks : t.slides.topics.kicker, left, rankingY);
+    rows.forEach(({ label, share }, i) => {
+      const rowY = rankingY + 58 + i * (rowHeight + air);
+      c.fillStyle = YELLOW;
+      c.font = `36px ${HEADING}`;
+      c.fillText(String(i + 1), left, rowY);
+      if (share !== null) {
+        c.fillStyle = CREAM;
+        c.textAlign = 'right';
+        c.fillText(formatPercent(Math.max(0.01, share)), right, rowY);
+        c.textAlign = 'left';
       }
-    }
+      // a barra só diz algo quando há com o que comparar
+      if (share !== null && rows.length > 1) {
+        c.fillStyle = 'rgba(255,247,239,.2)';
+        fillRound(c, left, rowY + 14, right - left, 6, 3);
+        c.fillStyle = YELLOW;
+        fillRound(c, left, rowY + 14, ((right - left) * share) / (rows[0].share ?? share), 6, 3);
+      }
+      c.fillStyle = CREAM;
+      c.font = `600 36px ${BODY}`;
+      c.fillText(truncate(c, label, right - left - 190), left + 52, rowY);
+    });
+  }
 
-    c.fillStyle = INK;
+  const attitudeY = y + cardHeight + gap;
+  const survivalWidth = square ? 270 : 300;
+  const attitudeWidth = right - left - survivalWidth - 30;
+  const attitude = t.attitudes[r.attitude].name;
+  const survival = formatPercent(r.survival / 100);
+  c.fillStyle = CREAM;
+  fillRound(c, P, attitudeY, width, attitudeHeight, 48);
+  c.fillStyle = INK;
+  c.font = `800 ${square ? 26 : 32}px ${BODY}`;
+  c.fillText(t.image.attitude, left, attitudeY + (square ? 50 : 76));
+  fitFont(c, attitude, attitudeWidth, square ? 54 : 70, HEADING);
+  c.fillStyle = ORANGE;
+  c.fillText(attitude, left, attitudeY + (square ? 106 : 156));
+  c.fillStyle = INK;
+  c.textAlign = 'right';
+  fitFont(c, survival, survivalWidth, square ? 60 : 84, HEADING);
+  c.fillText(survival, right, attitudeY + (square ? 68 : 108));
+  fitFont(c, t.image.survival, survivalWidth, square ? 22 : 26, BODY, 600);
+  c.fillText(t.image.survival, right, attitudeY + (square ? 104 : 156));
+  c.textAlign = 'left';
+
+  if (!square) {
     c.font = `800 34px ${BODY}`;
     c.fillText(t.image.callToAction(APP_NAME), P, H - P - 40);
   }

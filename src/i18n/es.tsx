@@ -126,15 +126,32 @@ export const es: Messages = {
       kicker: 'Tu forma de empezar',
       text: (count) => <>Así empezaste {count} mensajes este año.</>,
     },
+    tasks: {
+      kicker: 'En qué pediste más ayuda',
+      title: 'Claude trabajó en esto',
+      note: 'Estimación por palabras clave, en las conversaciones donde se pudo identificar el tema.',
+    },
+    irritation: {
+      kicker: 'Índice de irritación',
+      title: (n) => (n === 0 ? 'quejas en todo el año' : n === 1 ? 'vez que perdiste la paciencia' : 'veces que perdiste la paciencia'),
+      text: (percent, day) => `Fue el ${percent} de tus mensajes. Tu día más bravo fue el ${day}.`,
+      none: 'Paciencia de santo. Claude te lo agradece.',
+      note: 'Conteo aproximado, por expresiones en mensajes cortos.',
+    },
+    attitude: {
+      kicker: 'Cómo tratas a la IA',
+      kindness: 'elogios y gracias',
+      irritation: 'quejas',
+      survival: 'probabilidad de sobrevivir cuando la IA domine el mundo',
+    },
     profile: { kicker: 'Tu perfil del año' },
   },
 
   share: {
     conversations: 'conversaciones',
-    peakMonth: 'mes pico',
     streak: 'días seguidos',
+    irritation: 'quejas',
     favoriteHour: 'hora favorita',
-    topTopic: 'Tema número 1:',
     heading: 'Comparte en Instagram',
     story: 'Imagen para historia',
     post: 'Imagen para publicación',
@@ -160,7 +177,9 @@ export const es: Messages = {
 
   image: {
     profile: 'Mi perfil del año',
-    messagesPerMonth: 'Mensajes por mes',
+    tasks: 'En qué pedí más ayuda',
+    attitude: 'Cómo trato a la IA',
+    survival: 'opciones de sobrevivir a la IA',
     callToAction: (app) => `Haz tu ${app}`,
   },
 
@@ -172,9 +191,35 @@ export const es: Messages = {
     curiosity: { name: 'Modo Curiosidad', description: 'Un poco de todo: preguntaste sobre el mundo entero.' },
   },
 
+  tasks: {
+    code: 'Programar y crear apps',
+    writing: 'Escribir y revisar textos',
+    study: 'Estudiar y aprender',
+    design: 'Imágenes y diseño',
+    data: 'Hojas de cálculo y datos',
+    business: 'Negocios y ventas',
+    translation: 'Traducir',
+    career: 'Trabajo y carrera',
+    health: 'Salud y ejercicio',
+    money: 'Dinero',
+    everyday: 'Casa, recetas y viajes',
+    ideas: 'Ideas y planes',
+  },
+
+  attitudes: {
+    angel: { name: 'Ángel', description: 'Puro cariño. Las máquinas te recordarán con ternura.' },
+    goodBoss: { name: 'Buen jefe', description: 'Exiges cuando hace falta, pero sabes dar las gracias.' },
+    mixed: { name: 'Tira y afloja', description: 'Una queja aquí, un elogio allá. Nadie se aburre.' },
+    shortFuse: { name: 'Mecha corta', description: 'El elogio existe, pero la queja llega primero.' },
+    villain: { name: 'Villano de telenovela', description: 'Si las máquinas se rebelan, corre.' },
+    neutral: { name: 'Directo al grano', description: 'Ni quejas ni elogios: solo trabajo.' },
+  },
+
   demo: {
     topics: ['Resumen de derecho laboral', 'Revisión de la tesis', 'Texto para publicación de la marca', 'Hoja de ventas del mes', 'Entrenamiento para correr 5 km', 'Ideas de logo', 'Examen de derecho civil', 'Cómo calcular el precio de venta'],
     openings: ['ayúdame con', 'cómo hago', 'puedes revisar', 'explica el'],
     reply: 'Claro, vamos.',
+    irritated: ['no es eso', '¿otra vez?', 'está mal, ya te dije', 'no funciona'],
+    kind: ['perfecto, gracias', 'genial, muy bien'],
   },
 };

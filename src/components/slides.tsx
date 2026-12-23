@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useI18n, type I18n } from '../i18n';
 import { APP_NAME } from '../lib/app';
 import { capitalize } from '../lib/format';
+import { ATTITUDES } from '../lib/mood';
 import type { Report } from '../lib/types';
 import { CountUp, TypeIn } from './effects';
 import type { SlideTheme } from './Slide';
@@ -14,6 +15,7 @@ export const THEMES = {
   green: { bg: '#0f3d3e', fg: '#fff7ef' },
   blue: { bg: '#2f6bff', fg: '#fff7ef' },
   cream: { bg: '#fff7ef', fg: '#1a1410' },
+  red: { bg: '#c81d3a', fg: '#fff7ef' },
   pink: { bg: '#ff8fb1', fg: '#1a1410' },
 } satisfies Record<string, SlideTheme>;
 
@@ -88,10 +90,12 @@ function BookEquivalent({ tokens }: { tokens: number }) {
 export const SampleTag = () => <p className="sample">{useI18n().t.sample}</p>;
 
 /** Todos os slides, menos o último (compartilhar), que tem interação própria. */
-export function buildSlides(r: Report, name: string, demo: boolean, { t, formatNumber, formatDay }: I18n): SlideDef[] {
+export function buildSlides(r: Report, name: string, demo: boolean, { t, formatNumber, formatPercent, formatDay }: I18n): SlideDef[] {
   const text = t.slides;
   const profile = t.profiles[r.profile];
   const totalTokens = r.tokens.human + r.tokens.claude;
+  /** Nunca 0% quando houve alguma. */
+  const percent = (share: number) => formatPercent(Math.max(0.01, share));
   const slides: SlideDef[] = [
     {
       id: 'abertura',
@@ -181,6 +185,33 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
         </>
       ),
     },
+    ...(r.tasks.length
+      ? [
+          {
+            id: 'pedidos',
+            theme: THEMES.green,
+            content: (
+              <>
+                <p className="k">{text.tasks.kicker}</p>
+                <h2>{text.tasks.title}</h2>
+                <ol className="rank">
+                  {r.tasks.map(({ id, share }, i) => (
+                    <li
+                      key={id}
+                      style={{ '--w': `${(share / r.tasks[0].share) * 100}%`, '--d': `${300 + i * 150}ms` } as CSSProperties}
+                    >
+                      <b>{i + 1}</b>
+                      <span>{t.tasks[id]}</span>
+                      <strong>{percent(share)}</strong>
+                    </li>
+                  ))}
+                </ol>
+                <p className="sample">{text.tasks.note}</p>
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       id: 'temas',
       theme: THEMES.pink,
@@ -243,6 +274,56 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
       ),
     });
   }
+
+  const { count, share, phrases, worstDay } = r.irritation;
+  slides.push(
+    {
+      id: 'irritacao',
+      theme: THEMES.red,
+      content: (
+        <>
+          <p className="k">{text.irritation.kicker}</p>
+          <div className="big" style={fitStyle(formatNumber(count))}><CountUp value={count} /></div>
+          <h2>{text.irritation.title(count)}</h2>
+          <p>{worstDay ? text.irritation.text(percent(share), formatDay(worstDay)) : text.irritation.none}</p>
+          {phrases.length > 0 && (
+            <div className="tags">
+              {phrases.map((phrase, i) => (
+                <span key={phrase.text} style={{ '--d': `${600 + i * 150}ms` } as CSSProperties}>
+                  <b>“{phrase.text}” {formatNumber(phrase.count)}×</b>
+                </span>
+              ))}
+            </div>
+          )}
+          <p className="sample">{text.irritation.note}</p>
+        </>
+      ),
+    },
+    {
+      id: 'atitude',
+      theme: THEMES.cream,
+      content: (
+        <>
+          <p className="k">{text.attitude.kicker}</p>
+          <h2 className="huge accent">{t.attitudes[r.attitude].name}</h2>
+          <p>{t.attitudes[r.attitude].description}</p>
+          <div className="scale">
+            {ATTITUDES.map(({ id }) => (
+              <span key={id} className={id === r.attitude ? 'on' : ''}>{t.attitudes[id].name}</span>
+            ))}
+          </div>
+          <Stats
+            animated
+            items={[
+              [r.kindness, text.attitude.kindness],
+              [count, text.attitude.irritation],
+              [formatPercent(r.survival / 100), text.attitude.survival],
+            ]}
+          />
+        </>
+      ),
+    },
+  );
 
   slides.push({
     id: 'perfil',
