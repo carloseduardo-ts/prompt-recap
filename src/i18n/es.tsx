@@ -40,6 +40,7 @@ export const es: Messages = {
     ],
     privacy: 'Todo se calcula en tu dispositivo. No se envía nada.',
     disclaimer: 'Proyecto independiente, sin vínculo con Anthropic. Claude es una marca de Anthropic.',
+    sourceCode: 'Código en GitHub',
   },
 
   status: {

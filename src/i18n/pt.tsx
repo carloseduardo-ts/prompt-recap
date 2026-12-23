@@ -43,6 +43,7 @@ export const pt = {
     ],
     privacy: 'Tudo é calculado no seu aparelho. Nada é enviado.',
     disclaimer: 'Projeto independente, sem vínculo com a Anthropic. Claude é uma marca da Anthropic.',
+    sourceCode: 'Código no GitHub',
   },
 
   status: {
