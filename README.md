@@ -1,4 +1,4 @@
-# Claude Recap
+# Prompt Recap
 
 Retrospectiva do ano a partir da exportação de dados do Claude, em telas animadas, com imagem para story ou post no Instagram.
 
@@ -28,6 +28,12 @@ Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
 - `npm test`: testes da análise e da leitura do arquivo
 - `npm run build`: gera o site estático em `dist/`
 
+## Publicar
+
+Na Cloudflare Pages, use `npm run build` como comando de build, `dist` como pasta de saída e `NODE_VERSION=24`. Com domínio próprio, defina também `SITE_URL` (ex.: `https://exemplo.com`), usada na prévia do link.
+
+Os cabeçalhos de segurança ficam em `public/_headers`.
+
 ## Onde mexer
 
 - `src/lib/analyze.ts`: cálculos da retrospectiva
@@ -38,3 +44,7 @@ Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
 ## Contribuições
 
 Contribuições são bem-vindas. Sinta-se à vontade para abrir uma issue ou enviar um pull request.
+
+## Aviso
+
+Projeto independente, sem vínculo com a Anthropic. Claude é uma marca da Anthropic.
