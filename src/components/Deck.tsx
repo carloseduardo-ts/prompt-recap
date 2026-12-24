@@ -5,8 +5,8 @@ import { renderShareImage, shareImageName, type ShareFormat } from '../lib/share
 import type { Report } from '../lib/types';
 import { ShareModal, type ShareImage } from './ShareModal';
 import { ShareSlide } from './ShareSlide';
-import { Slide } from './Slide';
-import { buildSlides, THEMES } from './slides';
+import { Slide, THEMES } from './Slide';
+import { buildSlides } from './slides';
 
 const SLIDE_MS = 6500;
 const SPEEDS = [1, 1.5, 2];
@@ -129,7 +129,7 @@ export function Deck({ report, name, demo, onClose }: Props) {
 
   return (
     <section
-      className={`wrap ${playback}${slides[current]?.theme === THEMES.cream ? ' light' : ''}`}
+      className={`wrap ${playback}${slides[current]?.theme.light ? ' light' : ''}`}
       aria-label={t.label}
       style={{ '--dur': `${slideMs}ms` } as CSSProperties}
     >

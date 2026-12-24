@@ -17,9 +17,6 @@ interface Props {
   onDemo: () => void;
 }
 
-/** Passo das instruções que mostra o trecho do manifest. */
-const MANIFEST_STEP = 3;
-
 export function StartScreen({
   hidden, name, onNameChange, status, years, onPickYear, onFileChange, onGenerate, onDemo,
 }: Props) {
@@ -70,8 +67,8 @@ export function StartScreen({
               onDrop={handleDrop}
             >
               <svg viewBox="0 0 44 44" aria-hidden="true">
-                <rect width="44" height="44" rx="14" fill="#ffd23f" />
-                <path d="M22 29V15m-6 6 6-6 6 6M14 31h16" stroke="#1a1410" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                <rect width="44" height="44" rx="14" fill="var(--highlight)" />
+                <path d="M22 29V15m-6 6 6-6 6 6M14 31h16" stroke="var(--ink)" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span>
                 <strong>{file ? file.name : t.chooseFile}</strong>
@@ -119,14 +116,7 @@ export function StartScreen({
               <summary>{t.howTitle}</summary>
               <ol>
                 {t.how.map((step, i) => (
-                  <li key={i}>
-                    {step}
-                    {i === MANIFEST_STEP && (
-                      <pre>
-                        {'"export_url": "'}<mark>https://claude.ai/export/…</mark>{'",\n"category": "conversations",'}
-                      </pre>
-                    )}
-                  </li>
+                  <li key={i}>{step}</li>
                 ))}
               </ol>
               {t.howNotes.map((note) => <p key={note}>{note}</p>)}

@@ -1,6 +1,6 @@
 # Prompt Recap
 
-Retrospectiva do ano a partir da exportação de dados do Claude, em telas animadas, com imagem para story ou post no Instagram.
+Retrospectiva do ano a partir da exportação de dados do Claude ou do ChatGPT, em telas animadas, com imagem para story ou post no Instagram.
 
 Feito com React, TypeScript e Vite. Não há backend: o `.zip` (ou `conversations.json`) é lido e analisado no navegador e não é enviado a nenhum servidor.
 
@@ -21,12 +21,12 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173. Sem um arquivo exportado, use "Ver exemplo".
+Abra http://localhost:5173/claude ou http://localhost:5173/chatgpt. Sem um arquivo exportado, use "Ver exemplo".
 
 ## Outros comandos
 
 - `npm test`: testes da análise e da leitura do arquivo
-- `npm run build`: gera o site estático em `dist/`
+- `npm run build`: gera o site estático em `dist/`, com uma página por rota
 
 ## Publicar
 
@@ -37,10 +37,13 @@ Variáveis de build:
 - `NODE_VERSION`: `24`
 - `SITE_URL`: endereço público do site (ex.: `https://exemplo.com`), usado na prévia do link
 
-Os cabeçalhos de segurança ficam em `public/_headers`.
+Os cabeçalhos de segurança ficam em `public/_headers`, e o desvio de `/` para `/claude`, em `public/_redirects`.
 
 ## Onde mexer
 
+- `src/lib/providers.ts`: rotas e nomes (Claude e ChatGPT)
+- `src/styles/base.css`: paleta de cada rota
+- `src/lib/readExport.ts`: leitura do arquivo; o formato do ChatGPT é convertido em `chatgptExport.ts`
 - `src/lib/analyze.ts`: cálculos da retrospectiva
 - `src/lib/vocabulary.ts`: palavras ignoradas e palavras de cada perfil, em todos os idiomas
 - `src/i18n/`: textos em português, inglês e espanhol
@@ -59,4 +62,4 @@ Contribuições são bem-vindas. Sinta-se à vontade para abrir uma issue ou env
 
 ## Aviso
 
-Projeto independente, sem vínculo com a Anthropic. Claude é uma marca da Anthropic.
+Projeto independente, sem vínculo com a Anthropic nem com a OpenAI. Claude é uma marca da Anthropic e ChatGPT é uma marca da OpenAI.

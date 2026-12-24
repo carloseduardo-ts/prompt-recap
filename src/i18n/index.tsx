@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { Provider } from '../lib/providers';
 import { en } from './en';
 import { es } from './es';
 import { pt, type Messages } from './pt';
 
-const MESSAGES = { pt, en, es } satisfies Record<string, Messages>;
+const MESSAGES = { pt, en, es } satisfies Record<string, (provider: Provider) => Messages>;
 export type Language = keyof typeof MESSAGES;
 
 /** Nome de cada idioma nele mesmo, para o seletor. */
@@ -29,12 +30,13 @@ function initialLanguage(): Language {
   return matchLanguage(navigator.languages);
 }
 
-/** Textos e formatação de um idioma. */
-export function createI18n(language: Language) {
-  const t: Messages = MESSAGES[language];
+/** Textos e formatação de um idioma, falando de um provedor. */
+export function createI18n(language: Language, provider: Provider) {
+  const t: Messages = MESSAGES[language](provider);
   const formatNumber = (n: number, options?: Intl.NumberFormatOptions) => n.toLocaleString(t.locale, options);
   return {
     language,
+    provider,
     t,
     formatNumber,
     formatPercent: (fraction: number) => formatNumber(fraction, { style: 'percent' }),
@@ -54,12 +56,12 @@ export function useI18n() {
   return i18n;
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
+export function I18nProvider({ provider, children }: { provider: Provider; children: ReactNode }) {
   const [language, setLanguage] = useState(initialLanguage);
 
   const value = useMemo(
     () => ({
-      ...createI18n(language),
+      ...createI18n(language, provider),
       setLanguage(next: Language) {
         setLanguage(next);
         try {
@@ -69,7 +71,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [language],
+    [language, provider],
   );
 
   useEffect(() => {

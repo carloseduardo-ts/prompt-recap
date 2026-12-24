@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { en } from '../i18n/en';
-import { es } from '../i18n/es';
-import { pt } from '../i18n/pt';
+import { createI18n, LANGUAGES, type Language } from '../i18n';
 import { analyze, availableYears } from './analyze';
 import { demoConversations } from './demo';
+import { DEFAULT_PROVIDER } from './providers';
 import type { Conversation } from './types';
 
 // Datas sem fuso são lidas no horário local, como a análise faz.
@@ -78,7 +77,7 @@ describe('analyze', () => {
       message('assistant', '2025-03-01T08:01:00', 400),
       message('human', '2024-03-01T08:00:00', 4000),
     ];
-    expect(analyze([{ chat_messages }], 2025).tokens).toEqual({ human: 10, claude: 100 });
+    expect(analyze([{ chat_messages }], 2025).tokens).toEqual({ human: 10, assistant: 100 });
   });
 
   it('entende conversas em inglês e espanhol', () => {
@@ -89,8 +88,8 @@ describe('analyze', () => {
     expect([english.profile, spanish.profile]).toEqual(['movement', 'movement']);
   });
 
-  it.each([pt, en, es])('gera dados de exemplo dentro do ano, com perfil: $locale', ({ demo }) => {
-    const conversations = demoConversations(2025, demo);
+  it.each(Object.keys(LANGUAGES) as Language[])('gera dados de exemplo dentro do ano, com perfil: %s', (language) => {
+    const conversations = demoConversations(2025, createI18n(language, DEFAULT_PROVIDER).t.demo);
     expect(availableYears(conversations)).toEqual([2025]);
     expect(analyze(conversations, 2025).profile).not.toBe('curiosity');
   });

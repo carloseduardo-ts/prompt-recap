@@ -5,7 +5,7 @@ import { useSlideActive } from './Slide';
 
 const COUNT_MS = 1200;
 const CONFETTI_MS = 5200;
-const CONFETTI_COLORS = ['#ff5a36', '#ffd23f', '#ff8fb1', '#2f6bff', '#fff7ef', '#4fd1a5'];
+const CONFETTI_COLORS = ['brand', 'highlight', 'pink', 'blue', 'cream', 'success'].map((name) => `var(--${name})`);
 
 /** Conta de 0 até o valor quando o slide entra. */
 export function CountUp({ value }: { value: number }) {

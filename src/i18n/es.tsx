@@ -1,6 +1,39 @@
-import type { Messages } from './pt';
+import type { Provider } from '../lib/providers';
+import { ManifestSnippet } from './ManifestSnippet';
+import type { ExportGuides, Messages } from './pt';
 
-export const es: Messages = {
+const EXPORT_GUIDES: ExportGuides = {
+  claude: {
+    fileHint: 'El .zip con las conversaciones, no el manifest.json',
+    how: [
+      <>En Claude, abre Configuración, ve a Privacidad y exporta tus datos.</>,
+      <>Abre el enlace que te llegará por correo y descarga el archivo. Su nombre empieza por <b>manifest</b> y termina en <b>.json</b>.</>,
+      <>Ese archivo aún no tiene tus conversaciones, solo los enlaces para descargarlas. Ábrelo en un editor de texto o arrástralo a una pestaña del navegador.</>,
+      <>Busca la parte con <b>"category": "conversations"</b> y copia el enlace de <b>export_url</b> que está justo encima:<ManifestSnippet /></>,
+      <>Pega el enlace en el navegador donde iniciaste sesión en Claude. Se descargará <b>conversations-000.zip</b>.</>,
+      <>Elige ese .zip aquí. No hace falta descomprimirlo.</>,
+    ],
+    howNotes: [
+      'Los enlaces caducan a las 24 horas y pueden dejar de funcionar después del primer uso. Si no se abren, pide una nueva exportación. No compartas el manifest: cualquiera con esos enlaces podría acceder a tus datos.',
+      'Si el enlace del correo ya descarga un .zip en lugar del manifest, elígelo aquí directamente.',
+    ],
+  },
+  chatgpt: {
+    fileHint: 'El .zip de la exportación o conversations.json',
+    how: [
+      <>En ChatGPT, abre Configuración y entra en <b>Controles de datos</b>.</>,
+      <>En <b>Exportar datos</b>, toca Exportar y confirma.</>,
+      <>El enlace llega por correo y puede tardar unos días. Descarga el <b>.zip</b> en cuanto llegue.</>,
+      <>Elige ese .zip aquí. No hace falta descomprimirlo.</>,
+    ],
+    howNotes: [
+      'El enlace de descarga caduca 24 horas después de llegar. Si caduca, pide una nueva exportación.',
+      'También puedes elegir solo conversations.json si ya descomprimiste el archivo.',
+    ],
+  },
+};
+
+export const es = (provider: Provider): Messages => ({
   locale: 'es',
   documentTitle: 'Prompt Recap: tu año en prompts',
   language: 'Idioma',
@@ -15,10 +48,9 @@ export const es: Messages = {
   start: {
     edition: (year) => `edición ${year}`,
     title: 'Tu año en prompts, pantalla a pantalla',
-    lead: 'Un repaso de tus conversaciones con Claude: tus temas, tus horarios y tu perfil del año, en un resumen animado para guardar y compartir en Instagram.',
+    lead: `Un repaso de tus conversaciones con ${provider.name}: tus temas, tus horarios y tu perfil del año, en un resumen animado para guardar y compartir en Instagram.`,
     steps: ['Exporta tus datos', 'Elige el archivo', 'Míralo y compártelo'],
     chooseFile: 'Elegir archivo',
-    fileHint: 'El .zip con las conversaciones, no el manifest.json',
     fileReady: (size) => `${size} · todo listo`,
     name: 'Tu nombre (opcional)',
     namePlaceholder: '¿Cómo quieres que te llamemos?',
@@ -26,20 +58,9 @@ export const es: Messages = {
     demo: 'Ver ejemplo',
     chooseYear: 'Elige un año',
     howTitle: 'Cómo conseguir tu archivo',
-    how: [
-      <>En Claude, abre Configuración, ve a Privacidad y exporta tus datos.</>,
-      <>Abre el enlace que te llegará por correo y descarga el archivo. Su nombre empieza por <b>manifest</b> y termina en <b>.json</b>.</>,
-      <>Ese archivo aún no tiene tus conversaciones, solo los enlaces para descargarlas. Ábrelo en un editor de texto o arrástralo a una pestaña del navegador.</>,
-      <>Busca la parte con <b>"category": "conversations"</b> y copia el enlace de <b>export_url</b> que está justo encima:</>,
-      <>Pega el enlace en el navegador donde iniciaste sesión en Claude. Se descargará <b>conversations-000.zip</b>.</>,
-      <>Elige ese .zip aquí. No hace falta descomprimirlo.</>,
-    ],
-    howNotes: [
-      'Los enlaces caducan a las 24 horas y pueden dejar de funcionar después del primer uso. Si no se abren, pide una nueva exportación. No compartas el manifest: cualquiera con esos enlaces podría acceder a tus datos.',
-      'Si el enlace del correo ya descarga un .zip en lugar del manifest, elígelo aquí directamente.',
-    ],
+    ...EXPORT_GUIDES[provider.id],
     privacy: 'Todo se procesa en tu dispositivo. Tus datos no se envían a ningún sitio.',
-    disclaimer: 'Proyecto independiente, sin vínculo con Anthropic. Claude es una marca de Anthropic.',
+    disclaimer: `Proyecto independiente, sin vínculo con ${provider.company}. ${provider.name} es una marca de ${provider.company}.`,
     sourceCode: 'Ver el código en GitHub',
   },
 
@@ -59,7 +80,7 @@ export const es: Messages = {
     unknown: 'no es una exportación válida.',
   },
 
-  phone: { conversations: 'charlas con Claude', profileNote: 'Libros, exámenes y entregas.' },
+  phone: { conversations: `charlas con ${provider.name}`, profileNote: 'Libros, exámenes y entregas.' },
 
   deck: {
     label: 'Resumen del año',
@@ -74,7 +95,7 @@ export const es: Messages = {
 
   slides: {
     opening: {
-      title: (name) => `${name ? `${name}, este` : 'Este'} fue tu año con Claude`,
+      title: (name) => `${name ? `${name}, este` : 'Este'} fue tu año con ${provider.name}`,
       text: 'Las pantallas avanzan solas. Toca ‹ › para ir a tu ritmo.',
     },
     numbers: {
@@ -97,18 +118,18 @@ export const es: Messages = {
     },
     streak: {
       kicker: 'Tu mejor racha',
-      title: (days) => `${days === 1 ? 'día' : 'días seguidos'} hablando con Claude`,
+      title: (days) => `${days === 1 ? 'día' : 'días seguidos'} hablando con ${provider.name}`,
       text: 'No fallaste ni un solo día.',
     },
     tokens: {
       kicker: 'Tokens en tus conversaciones (estimación)',
-      title: 'tokens entre tú y Claude',
+      title: `tokens entre tú y ${provider.name}`,
       you: 'Tú',
       pages: (n) => <>Eso equivale a <strong>{n} {n === 1 ? 'página' : 'páginas'}</strong> de un libro, más o menos.</>,
       books: (n, formatted, pages) => (
         <>Eso equivale a <strong>{formatted} {n === 1 ? 'libro' : 'libros'}</strong> de {pages} páginas, más o menos.</>
       ),
-      note: 'Calculamos unos 4 caracteres por token y contamos solo el texto visible de tus conversaciones. El consumo real es mayor, porque Claude relee la conversación con cada mensaje y también usa búsquedas, archivos e instrucciones internas.',
+      note: `Calculamos unos 4 caracteres por token y contamos solo el texto visible de tus conversaciones. El consumo real es mayor, porque ${provider.name} relee la conversación con cada mensaje y también usa búsquedas, archivos e instrucciones internas.`,
     },
     topics: { kicker: 'Tus temas del año', title: 'Las palabras que más se repitieron', empty: 'faltan datos' },
     longest: {
@@ -128,14 +149,14 @@ export const es: Messages = {
     },
     tasks: {
       kicker: 'Lo que más pediste',
-      title: 'Esto mantuvo ocupado a Claude',
+      title: `Esto mantuvo ocupado a ${provider.name}`,
       note: 'Estimación por palabras clave, solo con las conversaciones de tema claro.',
     },
     irritation: {
       kicker: 'Índice de frustración',
       title: (n) => (n === 0 ? 'quejas en todo el año' : n === 1 ? 'vez que perdiste la paciencia' : 'veces que perdiste la paciencia'),
       text: (percent, day) => `Fue el ${percent} de tus mensajes. Tu día de peor humor fue el ${day}.`,
-      none: 'Tienes una paciencia de santo. Claude te lo agradece.',
+      none: `Tienes una paciencia de santo. ${provider.name} te lo agradece.`,
       note: 'Recuento aproximado, según expresiones comunes en mensajes cortos.',
     },
     attitude: {
@@ -184,10 +205,10 @@ export const es: Messages = {
   },
 
   profiles: {
-    study: { name: 'Modo Estudio', description: 'Tu año giró en torno a libros, exámenes y entregas. Claude fue tu compañero de estudio.' },
-    business: { name: 'Modo Negocios', description: 'Ventas, marca y clientes: usaste Claude para hacer crecer tu negocio.' },
+    study: { name: 'Modo Estudio', description: `Tu año giró en torno a libros, exámenes y entregas. ${provider.name} fue tu compañero de estudio.` },
+    business: { name: 'Modo Negocios', description: `Ventas, marca y clientes: usaste ${provider.name} para hacer crecer tu negocio.` },
     creation: { name: 'Modo Creación', description: 'Apps, hojas de cálculo y sitios web: convertiste ideas en cosas que funcionan de verdad.' },
-    movement: { name: 'Modo Deporte', description: 'Tu año con Claude estuvo lleno de entrenamientos y kilómetros.' },
+    movement: { name: 'Modo Deporte', description: `Tu año con ${provider.name} estuvo lleno de entrenamientos y kilómetros.` },
     curiosity: { name: 'Modo Explorador', description: 'Un poco de todo: ningún tema se te resistió.' },
   },
 
@@ -222,4 +243,4 @@ export const es: Messages = {
     irritated: ['no es eso', '¿otra vez?', 'está mal, ya te dije', 'no funciona'],
     kind: ['perfecto, gracias', 'genial, muy bien'],
   },
-};
+});

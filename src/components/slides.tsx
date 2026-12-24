@@ -5,19 +5,8 @@ import { capitalize } from '../lib/format';
 import { ATTITUDES } from '../lib/mood';
 import type { Report } from '../lib/types';
 import { CountUp, TypeIn } from './effects';
-import type { SlideTheme } from './Slide';
+import { THEMES, type SlideTheme } from './Slide';
 import { fitStyle, Stats } from './Stats';
-
-export const THEMES = {
-  orange: { bg: '#ff5a36', fg: '#1a1410' },
-  ink: { bg: '#1a1410', fg: '#fff7ef' },
-  yellow: { bg: '#ffd23f', fg: '#1a1410' },
-  green: { bg: '#0f3d3e', fg: '#fff7ef' },
-  blue: { bg: '#2f6bff', fg: '#fff7ef' },
-  cream: { bg: '#fff7ef', fg: '#1a1410' },
-  red: { bg: '#c81d3a', fg: '#fff7ef' },
-  pink: { bg: '#ff8fb1', fg: '#1a1410' },
-} satisfies Record<string, SlideTheme>;
 
 export interface SlideDef {
   id: string;
@@ -90,16 +79,16 @@ function BookEquivalent({ tokens }: { tokens: number }) {
 export const SampleTag = () => <p className="sample">{useI18n().t.sample}</p>;
 
 /** Todos os slides, menos o último (compartilhar), que tem interação própria. */
-export function buildSlides(r: Report, name: string, demo: boolean, { t, formatNumber, formatPercent, formatDay }: I18n): SlideDef[] {
+export function buildSlides(r: Report, name: string, demo: boolean, { t, provider, formatNumber, formatPercent, formatDay }: I18n): SlideDef[] {
   const text = t.slides;
   const profile = t.profiles[r.profile];
-  const totalTokens = r.tokens.human + r.tokens.claude;
+  const totalTokens = r.tokens.human + r.tokens.assistant;
   /** Nunca 0% quando houve alguma. */
   const percent = (share: number) => formatPercent(Math.max(0.01, share));
   const slides: SlideDef[] = [
     {
       id: 'abertura',
-      theme: THEMES.orange,
+      theme: THEMES.brand,
       content: (
         <>
           <p className="k">{APP_NAME} {r.year}</p>
@@ -130,7 +119,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
     },
     {
       id: 'mes',
-      theme: THEMES.yellow,
+      theme: THEMES.highlight,
       content: (
         <>
           <p className="k">{text.month.kicker}</p>
@@ -142,7 +131,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
     },
     {
       id: 'horario',
-      theme: THEMES.green,
+      theme: THEMES.deep,
       content: (
         <>
           <p className="k">{text.hours.kicker}</p>
@@ -177,7 +166,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
           <BarChart
             bars={[
               { label: text.tokens.you, value: r.tokens.human, highlight: true },
-              { label: 'Claude', value: r.tokens.claude, highlight: true, color: 'var(--orange)' },
+              { label: provider.name, value: r.tokens.assistant, highlight: true, color: 'var(--accent)' },
             ]}
           />
           <BookEquivalent tokens={totalTokens} />
@@ -189,7 +178,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
       ? [
           {
             id: 'pedidos',
-            theme: THEMES.green,
+            theme: THEMES.deep,
             content: (
               <>
                 <p className="k">{text.tasks.kicker}</p>
@@ -247,7 +236,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
   if (r.first && r.last) {
     slides.push({
       id: 'comeco-fim',
-      theme: THEMES.yellow,
+      theme: THEMES.highlight,
       content: (
         <>
           <p className="k">{text.range.kicker}</p>
@@ -264,7 +253,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
   if (r.topOpening) {
     slides.push({
       id: 'jeito',
-      theme: THEMES.green,
+      theme: THEMES.deep,
       content: (
         <>
           <p className="k">{text.opener.kicker}</p>
@@ -327,7 +316,7 @@ export function buildSlides(r: Report, name: string, demo: boolean, { t, formatN
 
   slides.push({
     id: 'perfil',
-    theme: THEMES.orange,
+    theme: THEMES.brand,
     content: (
       <>
         <p className="k">{text.profile.kicker}</p>

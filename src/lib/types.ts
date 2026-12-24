@@ -1,4 +1,4 @@
-/** Formato (parcial) do conversations.json exportado pelo Claude. */
+/** Formato (parcial) do conversations.json exportado pelo Claude. O do ChatGPT é convertido para ele em readExport.ts. */
 export interface Message {
   sender?: string;
   created_at?: string;
@@ -32,7 +32,7 @@ export interface Report {
   messages: number;
   words: number;
   /** Estimativa, só com o texto visível das conversas. */
-  tokens: { human: number; claude: number };
+  tokens: { human: number; assistant: number };
   /** Mensagens por mês (0 = janeiro). */
   months: number[];
   /** Mensagens por hora do dia (0–23). */

@@ -6,11 +6,10 @@ export type ShareFormat = 'story' | 'post';
 
 const HEADING = '"Archivo Black", Impact, sans-serif';
 const BODY = 'Inter, system-ui, sans-serif';
-const INK = '#1a1410';
-const CREAM = '#fff7ef';
-const ORANGE = '#ff5a36';
-const YELLOW = '#ffd23f';
-const CREAM_SOFT = 'rgba(255,247,239,.8)';
+
+/** Cor da paleta em uso, em #rrggbb. O canvas não entende var(). */
+const cssColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+const fade = (hex: string, alpha: number) => hex + Math.round(alpha * 255).toString(16).padStart(2, '0');
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -65,6 +64,9 @@ export async function renderShareImage(
   { t, formatNumber, formatPercent }: I18n,
 ): Promise<Blob> {
   const profile = t.profiles[r.profile].name;
+  const [ink, cream, brand, highlight] = ['ink', 'cream', 'brand', 'highlight'].map(cssColor);
+  const accent = cssColor('accent-on-light');
+  const creamSoft = fade(cream, 0.8);
   await Promise.allSettled(
     ['120px "Archivo Black"', '800 40px Inter', '600 40px Inter'].map((f) => document.fonts.load(f)),
   );
@@ -78,15 +80,15 @@ export async function renderShareImage(
   canvas.height = H;
   const c = canvas.getContext('2d')!;
 
-  c.fillStyle = ORANGE;
+  c.fillStyle = brand;
   c.fillRect(0, 0, W, H);
-  c.fillStyle = 'rgba(26,20,16,.12)';
+  c.fillStyle = fade(ink, 0.12);
   fillCircle(c, W - 60, square ? 90 : 180, square ? 230 : 330);
-  c.fillStyle = 'rgba(255,210,63,.55)';
+  c.fillStyle = fade(highlight, 0.55);
   fillCircle(c, 80, H - (square ? 120 : 300), square ? 110 : 170);
 
   // cabeçalho e perfil
-  c.fillStyle = INK;
+  c.fillStyle = ink;
   let y = square ? 130 : 220;
   c.font = `800 ${square ? 34 : 42}px ${BODY}`;
   c.fillText(`${APP_NAME} ${r.year}`, P, y);
@@ -133,7 +135,7 @@ export async function renderShareImage(
   const used = paddingTop + 2 * statHeight + rankingTitle + rows.length * rowHeight + (square ? 0 : 20);
   const air = Math.max(0, (cardHeight - used) / (2 + rows.length));
 
-  c.fillStyle = INK;
+  c.fillStyle = ink;
   fillRound(c, P, y, width, cardHeight, 48);
 
   const stats = [
@@ -146,40 +148,40 @@ export async function renderShareImage(
   stats.forEach(([value, label], i) => {
     const x = left + (i % 2) * (columnWidth + 30);
     const rowY = y + paddingTop + Math.floor(i / 2) * (statHeight + air);
-    c.fillStyle = YELLOW;
+    c.fillStyle = highlight;
     c.fillRect(x, rowY, columnWidth, 5);
-    c.fillStyle = CREAM;
+    c.fillStyle = cream;
     fitFont(c, value, columnWidth, square ? 72 : 92, HEADING);
     c.fillText(value, x, rowY + (square ? 78 : 106));
     c.font = `600 ${square ? 26 : 32}px ${BODY}`;
-    c.fillStyle = CREAM_SOFT;
+    c.fillStyle = creamSoft;
     c.fillText(label, x, rowY + (square ? 112 : 150));
   });
 
   if (rows.length) {
     const rankingY = y + paddingTop + 2 * (statHeight + air) + 30;
-    c.fillStyle = CREAM_SOFT;
+    c.fillStyle = creamSoft;
     c.font = `800 32px ${BODY}`;
     c.fillText(r.tasks.length ? t.image.tasks : t.slides.topics.kicker, left, rankingY);
     rows.forEach(({ label, share }, i) => {
       const rowY = rankingY + 58 + i * (rowHeight + air);
-      c.fillStyle = YELLOW;
+      c.fillStyle = highlight;
       c.font = `36px ${HEADING}`;
       c.fillText(String(i + 1), left, rowY);
       if (share !== null) {
-        c.fillStyle = CREAM;
+        c.fillStyle = cream;
         c.textAlign = 'right';
         c.fillText(formatPercent(Math.max(0.01, share)), right, rowY);
         c.textAlign = 'left';
       }
       // a barra só diz algo quando há com o que comparar
       if (share !== null && rows.length > 1) {
-        c.fillStyle = 'rgba(255,247,239,.2)';
+        c.fillStyle = fade(cream, 0.2);
         fillRound(c, left, rowY + 14, right - left, 6, 3);
-        c.fillStyle = YELLOW;
+        c.fillStyle = highlight;
         fillRound(c, left, rowY + 14, ((right - left) * share) / (rows[0].share ?? share), 6, 3);
       }
-      c.fillStyle = CREAM;
+      c.fillStyle = cream;
       c.font = `600 36px ${BODY}`;
       c.fillText(truncate(c, label, right - left - 190), left + 52, rowY);
     });
@@ -190,15 +192,15 @@ export async function renderShareImage(
   const attitudeWidth = right - left - survivalWidth - 30;
   const attitude = t.attitudes[r.attitude].name;
   const survival = formatPercent(r.survival / 100);
-  c.fillStyle = CREAM;
+  c.fillStyle = cream;
   fillRound(c, P, attitudeY, width, attitudeHeight, 48);
-  c.fillStyle = INK;
+  c.fillStyle = ink;
   c.font = `800 ${square ? 26 : 32}px ${BODY}`;
   c.fillText(t.image.attitude, left, attitudeY + (square ? 50 : 76));
   fitFont(c, attitude, attitudeWidth, square ? 54 : 70, HEADING);
-  c.fillStyle = ORANGE;
+  c.fillStyle = accent;
   c.fillText(attitude, left, attitudeY + (square ? 106 : 156));
-  c.fillStyle = INK;
+  c.fillStyle = ink;
   c.textAlign = 'right';
   fitFont(c, survival, survivalWidth, square ? 60 : 84, HEADING);
   c.fillText(survival, right, attitudeY + (square ? 68 : 108));
@@ -212,7 +214,7 @@ export async function renderShareImage(
   }
 
   if (demo) {
-    c.fillStyle = 'rgba(26,20,16,.7)';
+    c.fillStyle = fade(ink, 0.7);
     c.font = `600 24px ${BODY}`;
     c.textAlign = 'right';
     c.fillText(t.sample.toLowerCase(), W - P, square ? 60 : 90);

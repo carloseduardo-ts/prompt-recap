@@ -1,7 +1,43 @@
 import type { ReactNode } from 'react';
+import type { Provider, ProviderId } from '../lib/providers';
+import { ManifestSnippet } from './ManifestSnippet';
+
+/** O que muda de um provedor para outro: como conseguir o arquivo. */
+export type ExportGuides = Record<ProviderId, { fileHint: string; how: ReactNode[]; howNotes: string[] }>;
+
+const EXPORT_GUIDES: ExportGuides = {
+  claude: {
+    fileHint: 'O .zip com as conversas, não o manifest.json',
+    how: [
+      <>No Claude, abra Configurações, procure a parte de Privacidade e toque em exportar dados.</>,
+      <>Abra o link que chega por e-mail e baixe o arquivo. O nome dele começa com <b>manifest</b> e termina em <b>.json</b>.</>,
+      <>Esse arquivo ainda não tem as suas conversas, só os links para baixá-las. Abra-o num editor de texto ou arraste-o para uma aba do navegador.</>,
+      <>Procure o trecho com <b>"category": "conversations"</b> e copie o endereço de <b>export_url</b> que está logo acima:<ManifestSnippet /></>,
+      <>Cole o endereço no navegador em que você entrou no Claude. Ele baixa o <b>conversations-000.zip</b>.</>,
+      <>Escolha esse .zip aqui, sem descompactar.</>,
+    ],
+    howNotes: [
+      'Os links valem por 24 horas e podem parar de funcionar depois do primeiro uso. Se não abrirem, peça uma nova exportação. Não compartilhe o manifest: os links levam aos seus dados.',
+      'Se o e-mail já trouxer um .zip em vez do manifest, é só escolher ele aqui.',
+    ],
+  },
+  chatgpt: {
+    fileHint: 'O .zip da exportação ou o conversations.json',
+    how: [
+      <>No ChatGPT, abra Configurações e entre em <b>Controles de dados</b>.</>,
+      <>Em <b>Exportar dados</b>, toque em Exportar e confirme.</>,
+      <>O link chega por e-mail e pode levar alguns dias. Baixe o <b>.zip</b> assim que chegar.</>,
+      <>Escolha esse .zip aqui, sem descompactar.</>,
+    ],
+    howNotes: [
+      'O link de download expira 24 horas depois de chegar. Se passar do prazo, peça uma nova exportação.',
+      'Também dá para escolher só o conversations.json, se você já tiver descompactado o .zip.',
+    ],
+  },
+};
 
 /** Textos em português. É o modelo dos demais idiomas: o tipo Messages sai daqui. */
-export const pt = {
+export const pt = (provider: Provider) => ({
   locale: 'pt-BR',
   documentTitle: 'Prompt Recap: seu ano em prompts',
   language: 'Idioma',
@@ -17,10 +53,9 @@ export const pt = {
   start: {
     edition: (year: number) => `edição ${year}`,
     title: 'Seu ano em prompts, tela por tela',
-    lead: 'Uma retrospectiva das suas conversas com o Claude: temas, horários e o seu perfil do ano, num resumo animado para guardar e postar no Instagram.',
+    lead: `Uma retrospectiva das suas conversas com o ${provider.name}: temas, horários e o seu perfil do ano, num resumo animado para guardar e postar no Instagram.`,
     steps: ['Exporte os dados', 'Escolha o arquivo', 'Assista e poste'],
     chooseFile: 'Escolher arquivo',
-    fileHint: 'O .zip com as conversas, não o manifest.json',
     fileReady: (size: string) => `${size} · pronto para gerar`,
     name: 'Seu nome (opcional)',
     namePlaceholder: 'Como quer aparecer na abertura',
@@ -28,21 +63,9 @@ export const pt = {
     demo: 'Ver exemplo',
     chooseYear: 'Escolha o ano',
     howTitle: 'Como pegar o arquivo',
-    /** O quarto passo é seguido de um trecho do manifest. */
-    how: [
-      <>No Claude, abra Configurações, procure a parte de Privacidade e toque em exportar dados.</>,
-      <>Abra o link que chega por e-mail e baixe o arquivo. O nome dele começa com <b>manifest</b> e termina em <b>.json</b>.</>,
-      <>Esse arquivo ainda não tem as suas conversas, só os links para baixá-las. Abra-o num editor de texto ou arraste-o para uma aba do navegador.</>,
-      <>Procure o trecho com <b>"category": "conversations"</b> e copie o endereço de <b>export_url</b> que está logo acima:</>,
-      <>Cole o endereço no navegador em que você entrou no Claude. Ele baixa o <b>conversations-000.zip</b>.</>,
-      <>Escolha esse .zip aqui, sem descompactar.</>,
-    ],
-    howNotes: [
-      'Os links valem por 24 horas e podem parar de funcionar depois do primeiro uso. Se não abrirem, peça uma nova exportação. Não compartilhe o manifest: os links levam aos seus dados.',
-      'Se o e-mail já trouxer um .zip em vez do manifest, é só escolher ele aqui.',
-    ],
+    ...EXPORT_GUIDES[provider.id],
     privacy: 'Tudo é calculado no seu aparelho. Nada é enviado.',
-    disclaimer: 'Projeto independente, sem vínculo com a Anthropic. Claude é uma marca da Anthropic.',
+    disclaimer: `Projeto independente, sem vínculo com a ${provider.company}. ${provider.name} é uma marca da ${provider.company}.`,
     sourceCode: 'Código no GitHub',
   },
 
@@ -77,7 +100,7 @@ export const pt = {
 
   slides: {
     opening: {
-      title: (name: string) => `${name ? `${name}, este` : 'Este'} foi o seu ano com o Claude`,
+      title: (name: string) => `${name ? `${name}, este` : 'Este'} foi o seu ano com o ${provider.name}`,
       text: 'As telas avançam sozinhas. Toque em ‹ › para ir no seu ritmo.',
     },
     numbers: {
@@ -102,12 +125,12 @@ export const pt = {
     },
     streak: {
       kicker: 'Sequência recorde',
-      title: (days: number) => `${days === 1 ? 'dia' : 'dias seguidos'} conversando com o Claude`,
+      title: (days: number) => `${days === 1 ? 'dia' : 'dias seguidos'} conversando com o ${provider.name}`,
       text: 'Sem pular um dia sequer.',
     },
     tokens: {
       kicker: 'Tokens nas suas conversas (estimativa)',
-      title: 'tokens de texto trocados com o Claude',
+      title: `tokens de texto trocados com o ${provider.name}`,
       you: 'Você',
       pages: (n: number): ReactNode =>
         n === 1 ? <>Isso dá cerca de <strong>1 página</strong> de livro.</> : <>Isso dá umas <strong>{n} páginas</strong> de livro.</>,
@@ -115,7 +138,7 @@ export const pt = {
         n === 1
           ? <>Isso dá cerca de <strong>1 livro</strong> de {pages} páginas.</>
           : <>Isso dá uns <strong>{formatted} livros</strong> de {pages} páginas.</>,
-      note: 'Conta feita com cerca de 4 caracteres por token, só com o texto que aparece nas conversas. O gasto real é maior, porque o Claude relê a conversa a cada mensagem e também usa buscas, arquivos e instruções internas.',
+      note: `Conta feita com cerca de 4 caracteres por token, só com o texto que aparece nas conversas. O gasto real é maior, porque o ${provider.name} relê a conversa a cada mensagem e também usa buscas, arquivos e instruções internas.`,
     },
     topics: { kicker: 'Temas do ano', title: 'As palavras que mais apareceram', empty: 'sem dados' },
     longest: {
@@ -135,14 +158,14 @@ export const pt = {
     },
     tasks: {
       kicker: 'No que você mais pediu ajuda',
-      title: 'O Claude trabalhou nisso',
+      title: `O ${provider.name} trabalhou nisso`,
       note: 'Estimativa por palavras-chave, nas conversas em que deu para identificar o assunto.',
     },
     irritation: {
       kicker: 'Índice de irritação',
       title: (n: number): string => (n === 0 ? 'broncas no ano inteiro' : n === 1 ? 'vez em que você perdeu a paciência' : 'vezes em que você perdeu a paciência'),
       text: (percent: string, day: string) => `Foram ${percent} das suas mensagens. O dia mais bravo foi ${day}.`,
-      none: 'Paciência de santo. O Claude agradece.',
+      none: `Paciência de santo. O ${provider.name} agradece.`,
       note: 'Contagem aproximada, por expressões em mensagens curtas.',
     },
     attitude: {
@@ -191,8 +214,8 @@ export const pt = {
   },
 
   profiles: {
-    study: { name: 'Modo Estudo', description: 'Seu ano foi de livros, leis e prazos. O Claude virou parceiro de estudo.' },
-    business: { name: 'Modo Negócios', description: 'Vendas, marca e clientes: você usou o Claude para fazer o negócio andar.' },
+    study: { name: 'Modo Estudo', description: `Seu ano foi de livros, leis e prazos. O ${provider.name} virou parceiro de estudo.` },
+    business: { name: 'Modo Negócios', description: `Vendas, marca e clientes: você usou o ${provider.name} para fazer o negócio andar.` },
     creation: { name: 'Modo Criação', description: 'Apps, planilhas e sites: você transformou ideia em coisa funcionando.' },
     movement: { name: 'Modo Movimento', description: 'Treinos e corridas marcaram o seu ano de conversas.' },
     curiosity: { name: 'Modo Curiosidade', description: 'Um pouco de tudo: você perguntou sobre o mundo inteiro.' },
@@ -229,9 +252,9 @@ export const pt = {
     irritated: ['não é isso', 'de novo?', 'tá errado, eu disse outra coisa', 'não funcionou de novo'],
     kind: ['perfeito, obrigado', 'ficou ótimo, valeu'],
   },
-};
+});
 
-export type Messages = typeof pt;
+export type Messages = ReturnType<typeof pt>;
 
 interface Caption {
   app: string;

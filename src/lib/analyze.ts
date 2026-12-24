@@ -70,7 +70,7 @@ export function analyze(conversations: Conversation[], year: number): Report {
   let messageCount = 0;
   let wordCount = 0;
   let humanChars = 0;
-  let claudeChars = 0;
+  let assistantChars = 0;
   let longest: Report['longest'] = null;
   let first: ConversationRef | null = null;
   let last: ConversationRef | null = null;
@@ -92,7 +92,7 @@ export function analyze(conversations: Conversation[], year: number): Report {
 
       const text = textOf(m);
       if (m.sender === 'human') humanChars += text.length;
-      else claudeChars += text.length;
+      else assistantChars += text.length;
       const words = tokenize(text);
       wordCount += words.length;
       if (m.sender !== 'human') continue;
@@ -137,7 +137,7 @@ export function analyze(conversations: Conversation[], year: number): Report {
     conversations: conversationCount,
     messages: messageCount,
     words: wordCount,
-    tokens: { human: Math.round(humanChars / CHARS_PER_TOKEN), claude: Math.round(claudeChars / CHARS_PER_TOKEN) },
+    tokens: { human: Math.round(humanChars / CHARS_PER_TOKEN), assistant: Math.round(assistantChars / CHARS_PER_TOKEN) },
     months,
     hours,
     activeDays: days.size,
